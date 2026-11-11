@@ -5,14 +5,13 @@ Software Engineering - GIU Cairo - Milestone 2
 | <Hana Ramadan> | <19009583> | Team leader |
 | <Youssef Ramadan> | <19010558> | Member |
 | <Verena Sameh> | <19010031> | Member |
-| <Youssef Ramadan> | <19010558> | Member |
-| <Youssef Ramadan> | <19010558> | Member |
-| <Youssef Ramadan> | <19010558> | Member |
-| <Youssef Ramadan> | <19010558> | Member |
-| <Youssef Ramadan> | <19010558> | Member |
-| <Youssef Ramadan> | <19010558> | Member |
-| <Youssef Ramadan> | <19010558> | Member |
-| <Youssef Ramadan> | <19010558> | Member |
+| <Abdullah Ibrahim> | <19001199> | Member |
+| <Moaaz Ahmed> | <19011181> | Member |
+| <Habiba Ayoub> | <19004910> | Member |
+| <Ezzeldin Hassan> | <19002654> | Member |
+| <Abdallah Tamer> | <19001329> | Member |
+| <Aya Othman> | <19004878> | Member |
+| <Ramez Sameh> | <19008040> | Member |
 
 
 7 Smart Bike Rental App – Milestone 2
