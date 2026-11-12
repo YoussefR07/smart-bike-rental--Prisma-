@@ -33,14 +33,3 @@ CREATE INDEX idx_bikes_current_station ON bikes(current_station_id);
 CREATE INDEX idx_bikes_status          ON bikes(status);
 
 
-INSERT INTO bikes (bike_code, qr_code, status, current_station_id) VALUES
-('B001', 'QR-B001-A1F3', 'available',   1),
-('B002', 'QR-B002-C7D9', 'available',   1),
-('B003', 'QR-B003-E4K2', 'in_use',      NULL),
-('B004', 'QR-B004-H8M5', 'maintenance', 2);
-
-
-
-INSERT INTO bikes (bike_code, qr_code, status) VALUES ('B001', 'QR-X', 'available');  -- duplicate bike_code
-INSERT INTO bikes (bike_code, qr_code, status) VALUES ('B005', 'QR-Y', 'flying');     -- invalid status
-INSERT INTO bikes (bike_code, qr_code, current_station_id) VALUES ('B006', 'QR-Z', 999); -- missing station
