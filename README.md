@@ -2,8 +2,8 @@
 Software Engineering - GIU Cairo - Milestone 2
 ## Team
 | Name | ID | Role in team |
-| <Hana Ramadan> | <19009583> | Team leader |
-| <Youssef Ramadan> | <19010558> | Member |
+| <Youssef Ramadan> | <19010558> | Team leader |
+| <Hana Ramadan> | <19009583> | Member |
 | <Verena Sameh> | <19010031> | Member |
 | <Abdullah Ibrahim> | <19001199> | Member |
 | <Moaaz Ahmed> | <19011181> | Member |
