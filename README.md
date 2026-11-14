@@ -19,12 +19,29 @@ Software Engineering GIU Cairo
 ## ERD
 Editable diagram: [erd.drawio](docs/erd.drawio)
 ![ERD](docs/erd.png)
-## Traceability: entities to user stories
-| Entity | Justified by user stories |
-|--------|---------------------------|
-| users | US-001, US-002 |
-| bikes | US-005, US-006 |
-## Database
-- DBMS: PostgreSQL <version>
-- Database name: smart_bike_rental
-- Scripts are in the ‘schema/‘ folder; run them in numeric order.
+ERD
+
+Notation: crow's-foot. PK primary key, FK foreign key, UQ unique. 0..1 zero or one, 1 exactly one, 0..N zero or many. The design has 10 tables in 3NF, with no unresolved many-to-many relationship.
+
+Traceability: entities to user stories
+Entity	Justified by user stories
+users	US-001, US-002, US-003, US-004, US-025, US-027
+payment_methods	US-005, US-008, US-013
+pricing_plans	US-003, US-006, US-007
+stations	US-010, US-011, US-012, US-026, US-030
+bikes	US-011, US-013, US-014, US-022, US-027, US-030
+rides	US-007, US-009, US-013, US-014, US-015, US-016, US-017, US-019, US-020, US-023, US-025, US-029
+payments	US-008, US-009, US-018
+bike_reports	US-021, US-022, US-023, US-024
+bike_admin_actions	US-022, US-026, US-027, US-030
+notifications	US-008, US-020, US-024, US-028
+
+All three roles are covered: Rider (rides, payments, payment_methods, bike_reports, notifications), Admin (bike_admin_actions, bike_reports review, station dashboard) and Company (pricing_plans, stations, bikes, reports).
+
+Database
+DBMS: PostgreSQL <version, e.g. 17> (13 or newer is required for gen_random_uuid())
+Database name: smart_bike_rental
+Scripts are in the schema/ folder; run them in numeric order:
+01_create_tables.sql - all 10 tables, keys, CHECK constraints, ON DELETE rules (re-runnable: drops first)
+02_constraints_indexes.sql - indexes, including the partial unique indexes (one active ride per rider and per bike, one default payment method per user)
+03_seed_data.sql - sample rows for every table, plus commented-out statements that must be rejected by the constraints
