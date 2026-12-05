@@ -1,10 +1,8 @@
-
-
 {
   "info": {
     "_postman_id": "8a7d3c21-4b65-4f10-9c2a-6d8e1f5a7b30",
     "name": "Smart Bike Rental API",
-    "description": "Postman collection for testing the Smart Bike Rental API endpoints.",
+    "description": "Task 9: runnable main endpoints, guarded rental checks, and skipped task-plan placeholders. See README for setup and fixtures. Secrets are intentionally blank.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -19,54 +17,796 @@
   },
   "item": [
     {
-      "name": "Get Ride History",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "http://localhost:3000/api/rentals/history",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "3000",
-          "path": ["api", "rentals", "history"]
+      "name": "Available on main",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Healthy API\", () => pm.expect(pm.response.json().status).to.eql(\"ok\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Register demo rider",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/register",
+            "description": "Use a fresh demo_email for every full run. This request creates a real local test user.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Postman Demo Rider\",\n  \"email\": \"{{demo_email}}\",\n  \"password\": \"{{demo_password}}\",\n  \"affiliation\": \"student\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"demo_password\") || pm.variables.get(\"demo_password\").length < 8) { console.warn(\"Set a local demo_password of at least 8 characters.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Rider created without exposing password hash\", () => { const u=pm.response.json(); pm.expect(u.user_id).to.be.a(\"number\"); pm.expect(u.role).to.eql(\"rider\"); pm.expect(u).not.to.have.property(\"password_hash\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login missing fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Validation error\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{demo_email}}\",\n  \"password\": \"intentionally-wrong-{{$guid}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Generic credential error\", () => pm.expect(pm.response.json().error).to.eql(\"Invalid email or password\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login demo rider",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{demo_email}}\",\n  \"password\": \"{{demo_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset(\"token\");"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"demo_password\") || pm.variables.get(\"demo_password\").length < 8) { console.warn(\"Set a local demo_password of at least 8 characters.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Login returns rider and JWT\", () => { const data=pm.response.json(); pm.expect(data.token).to.be.a(\"string\").and.not.empty; pm.expect(data.user.role).to.eql(\"rider\"); pm.collectionVariables.set(\"token\", data.token); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Who am I",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/auth/whoami",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"token\")) { console.warn(\"Log in first or supply a local bearer token.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Token identity\", () => { const u=pm.response.json(); pm.expect(u.id).to.be.a(\"number\"); pm.expect(u.role).to.eql(\"rider\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Who am I without token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/auth/whoami",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Authentication error\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Get bike location",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/bikes/{{bike_id}}/location",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"token\")) { console.warn(\"Log in first or supply a local bearer token.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Location response\", () => { const loc=pm.response.json(); pm.expect(loc.bike_id).to.eql(Number(pm.variables.get(\"bike_id\"))); [\"lat\", \"lng\", \"location_updated_at\"].forEach(key => pm.expect(loc).to.have.property(key)); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Update location without device key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/bikes/{{bike_id}}/location",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 30.007,\n  \"lng\": 31.491\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Device authentication error\", () => pm.expect(pm.response.json().error).to.eql(\"Invalid device key\"));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Update bike location (opt in)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-device-key",
+                "value": "{{device_key}}"
+              }
+            ],
+            "url": "{{base_url}}/bikes/{{bike_id}}/location",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lat\": 30.007,\n  \"lng\": 31.491\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"enable_location_write\") !== \"true\" || !pm.variables.get(\"device_key\")) { console.warn(\"Set enable_location_write=true and a local device_key to update GPS data.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Coordinates persisted\", () => { const loc=pm.response.json(); pm.expect(loc.bike_id).to.eql(Number(pm.variables.get(\"bike_id\"))); pm.expect(loc.lat).to.eql(30.007); pm.expect(loc.lng).to.eql(31.491); pm.expect(loc.location_updated_at).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
         }
-      },
-      "response": []
+      ]
     },
     {
-      "name": "End Ride",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
+      "name": "Rentals - implemented, not mounted",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"enable_rentals\") !== \"true\") { console.warn(\"Rental router is not mounted on main. Enable only after its owner connects it.\"); pm.execution.skipRequest(); }"
+            ]
           }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n    \"end_station_id\": 2\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        },
-        "url": {
-          "raw": "http://localhost:3000/api/rentals/7/end",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "3000",
-          "path": ["api", "rentals", "7", "end"]
         }
-      },
-      "response": []
+      ],
+      "item": [
+        {
+          "name": "Get Ride History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/rentals/history",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"token\")) { console.warn(\"Log in first or supply a local bearer token.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"History envelope\", () => { const data=pm.response.json(); pm.expect(data.success).to.eql(true); pm.expect(data.data).to.be.an(\"array\"); pm.expect(data.count).to.eql(data.data.length); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "End Ride (opt in)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/rentals/{{ride_id}}/end",
+            "description": "Not mounted on main. Seed ride 4 belongs to rider 3. A newly registered rider does not own this ride. Repeating after success returns 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"end_station_id\": {{end_station_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.variables.get(\"token\")) { console.warn(\"Log in first or supply a local bearer token.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.variables.get(\"enable_end_ride\") !== \"true\") { console.warn(\"Set enable_end_ride=true only for a ride owned by the token user.\"); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ride completed\", () => { const ride=pm.response.json().data; pm.expect(ride.ride_id).to.eql(Number(pm.variables.get(\"ride_id\"))); pm.expect(ride.status).to.eql(\"completed\"); pm.expect(ride.end_station_id).to.eql(Number(pm.variables.get(\"end_station_id\"))); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pending team endpoints",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "console.warn(\"Pending contract: confirm implementation, payload and assertions before removing this skip script.\");",
+              "pm.execution.skipRequest();"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/users/me",
+            "description": "Task-plan placeholder only. Owner must confirm path, auth, payload, and assertions before enabling."
+          },
+          "event": [],
+          "response": []
+        },
+        {
+          "name": "Update my profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users/me",
+            "description": "Task-plan placeholder only. Owner must confirm path, auth, payload, and assertions before enabling.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [],
+          "response": []
+        },
+        {
+          "name": "Get my stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/users/me/stats",
+            "description": "Task-plan placeholder only. Owner must confirm path, auth, payload, and assertions before enabling."
+          },
+          "event": [],
+          "response": []
+        },
+        {
+          "name": "List stations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/stations",
+            "description": "Task-plan placeholder only. Owner must confirm path, auth, payload, and assertions before enabling."
+          },
+          "event": [],
+          "response": []
+        },
+        {
+          "name": "Create station",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/stations",
+            "description": "Task-plan placeholder only. Owner must confirm path, auth, payload, and assertions before enabling.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [],
+          "response": []
+        },
+        {
+          "name": "List bikes (filters TBD)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/bikes",
+            "description": "Task-plan placeholder only. Owner must confirm path, auth, payload, and assertions before enabling."
+          },
+          "event": [],
+          "response": []
+        },
+        {
+          "name": "Create bike with QR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/bikes",
+            "description": "Task-plan placeholder only. Owner must confirm path, auth, payload, and assertions before enabling.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [],
+          "response": []
+        },
+        {
+          "name": "Update bike status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/bikes/{{bike_id}}/status",
+            "description": "Task-plan placeholder only. Owner must confirm path, auth, payload, and assertions before enabling.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [],
+          "response": []
+        },
+        {
+          "name": "Get lock status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/bikes/{{bike_id}}/lock-status",
+            "description": "Task-plan placeholder only. Owner must confirm path, auth, payload, and assertions before enabling."
+          },
+          "event": [],
+          "response": []
+        },
+        {
+          "name": "Unlock bike",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/bikes/{{bike_id}}/unlock",
+            "description": "Task-plan placeholder only. Owner must confirm path, auth, payload, and assertions before enabling.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [],
+          "response": []
+        },
+        {
+          "name": "List reports",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/reports",
+            "description": "Task-plan placeholder only. Owner must confirm path, auth, payload, and assertions before enabling."
+          },
+          "event": [],
+          "response": []
+        },
+        {
+          "name": "Create report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/reports",
+            "description": "Task-plan placeholder only. Owner must confirm path, auth, payload, and assertions before enabling.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [],
+          "response": []
+        },
+        {
+          "name": "Get admin stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/admin/stats",
+            "description": "Task-plan placeholder only. Owner must confirm path, auth, payload, and assertions before enabling."
+          },
+          "event": [],
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
     {
+      "key": "base_url",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "demo_email",
+      "value": "postman.rider@example.com",
+      "type": "string"
+    },
+    {
+      "key": "demo_password",
+      "value": "",
+      "type": "string"
+    },
+    {
       "key": "token",
       "value": "",
+      "type": "string"
+    },
+    {
+      "key": "device_key",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bike_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "ride_id",
+      "value": "4",
+      "type": "string"
+    },
+    {
+      "key": "end_station_id",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "enable_location_write",
+      "value": "false",
+      "type": "string"
+    },
+    {
+      "key": "enable_rentals",
+      "value": "false",
+      "type": "string"
+    },
+    {
+      "key": "enable_end_ride",
+      "value": "false",
       "type": "string"
     }
   ]

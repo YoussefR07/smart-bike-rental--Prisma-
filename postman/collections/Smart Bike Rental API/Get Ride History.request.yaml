@@ -1,9 +1,9 @@
 $kind: http-request
-description: ""
-url: http://localhost:3000/api/rentals/history
+description: "Not mounted on main. Connect the rental router before sending."
+url: "{{base_url}}/rentals/history"
 method: GET
 auth:
   type: bearer
   credentials:
-    token: "{{json_web_token_0ipn}}"
+    token: "{{token}}"
 order: 1000
