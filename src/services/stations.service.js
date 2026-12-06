@@ -1,0 +1,57 @@
+const pool = require('../config/db');
+const HttpError = require('../utils/httpError');
+
+// GET: every station + how many bikes are free there
+async function listWithOccupancy() {
+  const { rows } = await pool.query(
+    `SELECT s.station_id, s.name,
+            s.latitude::float AS latitude, s.longitude::float AS longitude,
+            s.dock_capacity, s.min_bikes_threshold, s.max_bikes_threshold,
+            s.is_active,
+            COUNT(b.bike_id) FILTER (WHERE b.status = 'available')::int AS available_bikes
+     FROM stations s
+     LEFT JOIN bikes b ON b.current_station_id = s.station_id
+     GROUP BY s.station_id
+     ORDER BY s.station_id`
+  );
+  return rows;
+}
+
+// POST: validate, then insert
+async function createStation(body) {
+  const { name, latitude, longitude, dock_capacity } = body;
+  // optional fields: default min = 0, default max = the station capacity
+  const min = body.min_bikes_threshold ?? 0;
+  const max = body.max_bikes_threshold ?? dock_capacity;
+
+  if (typeof name !== 'string' || !name.trim())
+    throw new HttpError(400, 'name is required');
+  if (typeof latitude !== 'number' || latitude < -90 || latitude > 90)
+    throw new HttpError(400, 'latitude must be a number between -90 and 90');
+  if (typeof longitude !== 'number' || longitude < -180 || longitude > 180)
+    throw new HttpError(400, 'longitude must be a number between -180 and 180');
+  if (!Number.isInteger(dock_capacity) || dock_capacity <= 0)
+    throw new HttpError(400, 'dock_capacity must be a positive integer');
+  if (!Number.isInteger(min) || min < 0)
+    throw new HttpError(400, 'min_bikes_threshold must be 0 or more');
+  if (!Number.isInteger(max) || max < min || max > dock_capacity)
+    throw new HttpError(400, 'max_bikes_threshold must be between min_bikes_threshold and dock_capacity');
+
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO stations
+         (name, latitude, longitude, dock_capacity, min_bikes_threshold, max_bikes_threshold)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING station_id, name,
+                 latitude::float AS latitude, longitude::float AS longitude,
+                 dock_capacity, min_bikes_threshold, max_bikes_threshold, is_active`,
+      [name.trim(), latitude, longitude, dock_capacity, min, max]
+    );
+    return rows[0];
+  } catch (err) {
+    if (err.code === '23505') throw new HttpError(409, 'Station already exists');
+    throw err;
+  }
+}
+
+module.exports = { listWithOccupancy, createStation };
