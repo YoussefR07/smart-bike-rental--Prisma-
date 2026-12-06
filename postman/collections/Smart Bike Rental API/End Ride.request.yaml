@@ -1,0 +1,40 @@
+$kind: http-request
+description: ""
+url: http://localhost:3000/api/rentals/7/end
+method: POST
+body:
+  type: json
+  content: "{\r\n  \"end_station_id\": 2\r\n}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_0ipn}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response is successful\", function () {\r
+
+      \    const data = pm.response.json();\r
+
+      \    pm.expect(data.success).to.eql(true);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Ride ended successfully\", function () {\r
+
+      \    const data = pm.response.json();\r
+
+      \    pm.expect(data.data.status).to.eql(\"completed\");\r
+
+      });"
+    language: text/javascript
+order: 2000
