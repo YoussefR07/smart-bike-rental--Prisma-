@@ -3,3 +3,6 @@ variables:
   - key: json_web_token_0ipn
     secret: true
     disabled: false
+  - key: json_web_token_08ga
+    secret: true
+    disabled: false
