@@ -71,6 +71,8 @@ The API runs locally at `http://localhost:3000`.
 |---|---|---|---|
 | GET | `/api/rentals/history` | Retrieves the authenticated rider's ride history. | US-009 |
 | POST | `/api/rentals/:id/end` | Ends an active ride, records the ending station and calculates sustainability metrics. | US-017 |
+| GET | `/api/stations` | Returns all stations with their location, dock capacity and the number of bikes currently available at each station. | US-010 , US-011 , US-012 |
+| POST | `/api/stations` | 	Adds a new station. The admin sends the name, latitude, longitude and dock capacity, and the API returns the created station. | US-026 , US-030 |
 
 Both endpoints require rider authentication.
 
