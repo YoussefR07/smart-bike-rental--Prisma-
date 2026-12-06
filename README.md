@@ -45,3 +45,53 @@ Scripts are in the schema/ folder; run them in numeric order:
 01_create_tables.sql - all 10 tables, keys, CHECK constraints, ON DELETE rules (re-runnable: drops first)
 02_constraints_indexes.sql - indexes, including the partial unique indexes (one active ride per rider and per bike, one default payment method per user)
 03_seed_data.sql - sample rows for every table, plus commented-out statements that must be rejected by the constraints
+## Backend
+
+### Setup and Run
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create a `.env` file based on `.env.example` and configure the required environment variables.
+
+3. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+The API runs locally at `http://localhost:3000`.
+
+### Implemented Rental Endpoints
+
+| Method | Endpoint | Description | User Story |
+|---|---|---|---|
+| GET | `/api/rentals/history` | Retrieves the authenticated rider's ride history. | US-009 |
+| POST | `/api/rentals/:id/end` | Ends an active ride, records the ending station and calculates sustainability metrics. | US-017 |
+| GET | `/api/stations` | Returns all stations with their location, dock capacity and the number of bikes currently available at each station. | US-010 , US-011 , US-012 |
+| POST | `/api/stations` | 	Adds a new station. The admin sends the name, latitude, longitude and dock capacity, and the API returns the created station. | US-026 , US-030 |
+
+Both endpoints require rider authentication.
+
+### Sustainability Calculations
+
+The current implementation uses the following project assumptions:
+
+- Estimated CO2 saved: 120 grams per kilometer.
+- Estimated calories burned: 30 calories per kilometer.
+- The current ride-ending implementation assumes a distance of 6 km (6000 meters).
+
+These are illustrative project assumptions, not measured values.
+
+### Postman Collection
+
+The exported Postman Collection v2.1 JSON file is:
+
+`postman/collections/Smart_Bike_Rental_API.postman_collection.json`
+
+The native Postman collection resources are stored in:
+
+`postman/collections/Smart Bike Rental API/`

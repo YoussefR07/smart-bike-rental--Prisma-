@@ -1,6 +1,10 @@
 const router = require('express').Router();
-const unlockRoutes = require('./unlock.routes'); //new change
+const unlockRoutes = require('./unlock.routes'); 
 router.get('/health', (req, res) => res.json({ status: 'ok' }));
 router.use('/auth', require('./auth.routes'));
-router.use('/bikes', unlockRoutes); //new change
+router.use('/bikes', unlockRoutes); 
+router.use('/bikes', require('./location.routes'));
+router.use('/bikes', require('./bikes.routes'));
+router.use('/rentals', require('./rentals.routes'));
+router.use('/stations', require('./stations.routes'));
 module.exports = router;
