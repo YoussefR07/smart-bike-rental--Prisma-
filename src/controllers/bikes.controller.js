@@ -8,7 +8,7 @@ async function lockStatus(req, res) {
   res.json(await bikesService.getLockStatus(req.params.id));
 }
 
-module.exports = { updateStatus, lockStatus };
+
 async function getBikes(req, res) {
   try {
     const bikes = await bikesService.listBikes(req.query);
@@ -42,4 +42,4 @@ async function createBike(req, res) {
   }
 }
 
-module.exports = { getBikes, createBike }; 
+module.exports = { updateStatus, lockStatus, getBikes, createBike };
