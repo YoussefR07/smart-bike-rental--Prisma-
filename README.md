@@ -41,10 +41,11 @@ All three roles are covered: Rider (rides, payments, payment_methods, bike_repor
 Database
 DBMS: PostgreSQL <version, e.g. 17> (13 or newer is required for gen_random_uuid())
 Database name: smart_bike_rental
-Scripts are in the schema/ folder; run them in numeric order:
+Scripts are in the schema/ folder. For a fresh empty database run 01 through 04 in order. `00_reset.sql` is an optional destructive development reset; see the reset instructions below before using it.
 01_create_tables.sql - all 10 tables, keys, CHECK constraints, ON DELETE rules (re-runnable: drops first)
 02_constraints_indexes.sql - indexes, including the partial unique indexes (one active ride per rider and per bike, one default payment method per user)
 03_seed_data.sql - sample rows for every table, plus commented-out statements that must be rejected by the constraints
+04_m3_alterations.sql - Milestone 3 lock/location, sustainability and phone fields; run once per rebuilt database
 ## Backend
 
 ### Setup and Run
@@ -65,16 +66,31 @@ Scripts are in the schema/ folder; run them in numeric order:
 
 The API runs locally at `http://localhost:3000`.
 
-### Implemented Rental Endpoints
+### API Endpoint Table
 
-| Method | Endpoint | Description | User Story |
+All paths below include `/api`. Availability is checked against `src/routes/index.js` on main at commit `1f1e686`. "Pending" paths are the task-plan targets; their owners must confirm the final payloads and access rules before enabling their Postman requests.
+
+| Method | Endpoint | Authentication | Availability / purpose |
 |---|---|---|---|
-| GET | `/api/rentals/history` | Retrieves the authenticated rider's ride history. | US-009 |
-| POST | `/api/rentals/:id/end` | Ends an active ride, records the ending station and calculates sustainability metrics. | US-017 |
-| GET | `/api/stations` | Returns all stations with their location, dock capacity and the number of bikes currently available at each station. | US-010 , US-011 , US-012 |
-| POST | `/api/stations` | 	Adds a new station. The admin sends the name, latitude, longitude and dock capacity, and the API returns the created station. | US-026 , US-030 |
+| GET | `/api/health` | None | Available; returns `{"status":"ok"}`. |
+| POST | `/api/auth/register` | None | Available; body: `full_name`, `email`, `password` (8+ characters), optional `affiliation` (`student`, `staff`, `other`). Creates a rider. |
+| POST | `/api/auth/login` | None | Available; body: `email`, `password`. Returns `token` and `user`. |
+| GET | `/api/auth/whoami` | Bearer token | Available; temporary token check, returns `id` and `role`. |
+| GET | `/api/bikes/:id/location` | Bearer token | Available; bike ID. Returns `bike_id`, `lat`, `lng`, `location_updated_at`; coordinates may be null. |
+| POST | `/api/bikes/:id/location` | `x-device-key` header | Available; bike ID; body: `lat` (-90..90), `lng` (-180..180). Updates GPS location. |
+| GET | `/api/rentals/history` | Bearer token | Implemented but **not mounted**; currently returns 404. US-009. |
+| POST | `/api/rentals/:id/end` | Bearer token | Implemented but **not mounted**; currently returns 404. `id` is the ride ID; body: `end_station_id`. US-017. |
+| GET, PATCH | `/api/users/me` | To be confirmed | Pending task 1; profile. |
+| GET | `/api/users/me/stats` | To be confirmed | Pending task 1; rider statistics. |
+| GET, POST | `/api/stations` | To be confirmed | Pending task 2; list/create stations. |
+| GET, POST | `/api/bikes` | To be confirmed | Pending task 3; filtered listing / creation with QR. |
+| PATCH | `/api/bikes/:id/status` | To be confirmed | Pending task 4; update status. |
+| GET | `/api/bikes/:id/lock-status` | To be confirmed | Pending task 4; read lock state. |
+| POST | `/api/bikes/:id/unlock` | To be confirmed | Pending task 5; transactional unlock; final prefix must be confirmed by its owner. |
+| GET, POST | `/api/reports` | To be confirmed | Pending task 8; list/create reports. |
+| GET | `/api/admin/stats` | To be confirmed | Pending task 8; administrator statistics. |
 
-Both endpoints require rider authentication.
+Tasks 1–5 and 8 are not implemented in the current main branch. Task 9 does not connect teammates' routers or alter the server or middleware. Rental routes need their owner to add the mount before they can be exercised over HTTP. The current rental middleware checks token validity, but does not explicitly restrict the role to rider.
 
 ### Sustainability Calculations
 
@@ -88,10 +104,36 @@ These are illustrative project assumptions, not measured values.
 
 ### Postman Collection
 
-The exported Postman Collection v2.1 JSON file is:
+Import [Smart_Bike_Rental_API.postman_collection.json](postman/collections/Smart_Bike_Rental_API.postman_collection.json) into Postman. This v2.1 export is the complete task 9 collection. The native resources in `postman/collections/Smart Bike Rental API/` contain only the two rental requests and use the same variable names.
 
-`postman/collections/Smart_Bike_Rental_API.postman_collection.json`
+1. Set `base_url` to `http://localhost:3000/api` (no trailing slash).
+2. Set a fresh `demo_email` and a local `demo_password` of at least 8 characters. Run the **Available on main** folder in order: registration creates a real test rider, and login saves the returned `token` for subsequent bearer requests. The export contains no password, token, or device key. Clear local secrets before exporting/sharing it.
+3. The seed users have placeholder hashes such as `hash_rider_03`, so they cannot log in with a known password. Use registration for the runnable auth checks; it creates a rider with no seeded ride history.
+4. `bike_id=1` is a seeded bike. The location read permits null coordinates. To test a write, set local `device_key` to your `.env` `DEVICE_KEY` and `enable_location_write=true`. It writes demo coordinates to that bike. Otherwise the write request is skipped.
+5. Negative checks cover missing login fields, a wrong password, missing bearer authentication, and a missing device key. Successful requests assert the actual response fields, not only HTTP status.
+6. **Rentals - implemented, not mounted** is skipped by default. Enable `enable_rentals=true` only after the router is connected. Supply a token for the rider who owns `ride_id` (seed active ride `4` belongs to user `3`) and an active `end_station_id` (default `2`). A newly registered rider does not own ride 4. Ending a ride changes data and can only succeed once; the request also requires `enable_end_ride=true`. Restore fixtures before repeating it.
+7. **Pending team endpoints** contains request placeholders for the remaining task-plan URLs. It is always skipped until each owner confirms the contract and removes that folder's skip script. Empty JSON bodies are placeholders, not accepted payload examples.
 
-The native Postman collection resources are stored in:
+Skipped requests use Postman's [pre-request `pm.execution.skipRequest()` API](https://learning.postman.com/docs/tests-and-scripts/write-scripts/postman-sandbox-reference/pm-execution). Use a current Postman runner that supports it. A skipped request is not a passing endpoint test.
 
-`postman/collections/Smart Bike Rental API/`
+### Resetting Local Demo Data
+
+`schema/00_reset.sql` **deletes all ten application tables and their data**. It is optional and only for a disposable local development database. It refuses database names other than `smart_bike_rental`, uses one transaction, and avoids `CASCADE` so dependencies outside the application block the reset.
+
+Stop the API, select the development `smart_bike_rental` database in pgAdmin, open and execute each whole file separately, checking for errors before continuing:
+
+1. `schema/00_reset.sql` — remove the application tables (skip this for a fresh empty database).
+2. `schema/01_create_tables.sql` — recreate the Milestone 2 tables.
+3. `schema/02_constraints_indexes.sql` — create indexes.
+4. `schema/03_seed_data.sql` — insert demo data.
+5. `schema/04_m3_alterations.sql` — apply Milestone 3 columns and constraints, **once per rebuilt database**.
+
+Do not run 04 twice against the same tables. After a full reset and rebuild it must run again because those tables are new. Check readiness with:
+
+```sql
+SELECT column_name FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'bikes'
+  AND column_name = 'lock_state';
+```
+
+Expected: one row. The rebuilt fixtures have 7 users, 4 stations, 8 bikes, and 6 rides; active ride 4 uses bike 4, which should be `in_use` and `UNLOCKED`. The reset removes Postman-created users, so register a new demo rider and log in again afterward.

@@ -1,13 +1,14 @@
 $kind: http-request
-description: ""
-url: http://localhost:3000/api/rentals/7/end
+description: "Not mounted on main. Seed ride 4 belongs to rider 3; ending it changes data and can succeed only once."
+url: "{{base_url}}/rentals/{{ride_id}}/end"
 method: POST
 body:
   type: json
-  content: "{\r\n  \"end_station_id\": 2\r\n}"
+  content: '{"end_station_id": {{end_station_id}}}'
 auth:
   type: bearer
   credentials:
+    token: "{{token}}"
     token: "{{json_web_token_0ipn}}"
 scripts:
   - type: afterResponse
