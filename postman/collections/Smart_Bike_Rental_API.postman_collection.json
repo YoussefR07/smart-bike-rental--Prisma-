@@ -1,3 +1,4 @@
+
 {
   "info": {
     "_postman_id": "8a7d3c21-4b65-4f10-9c2a-6d8e1f5a7b30",
@@ -404,6 +405,35 @@
             }
           ],
           "response": []
+      "name": "Get Ride History",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response indicates success', function () {",
+              "    pm.expect(pm.response.json().success).to.eql(true);",
+              "});",
+              "pm.test('Ride history is an array', function () {",
+              "    pm.expect(pm.response.json().data).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/rentals/history",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "rentals", "history"]
         }
       ]
     },
@@ -417,6 +447,32 @@
             "exec": [
               "if (pm.variables.get(\"enable_rentals\") !== \"true\") { console.warn(\"Rental router is not mounted on main. Enable only after its owner connects it.\"); pm.execution.skipRequest(); }"
             ]
+      "name": "End Ride",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Response indicates success', function () {",
+              "    pm.expect(pm.response.json().success).to.eql(true);",
+              "});",
+              "pm.test('Ride status is completed', function () {",
+              "    pm.expect(pm.response.json().data.status).to.eql('completed');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
           }
         }
       ],
