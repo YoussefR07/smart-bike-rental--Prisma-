@@ -9,4 +9,5 @@ router.use('/admin', require('./reports.routes').adminRouter);
 router.use('/bikes', require('./bikes.routes'));
 router.use('/rentals', require('./rentals.routes'));
 router.use('/stations', require('./stations.routes'));
+router.use('/users', require('./users.routes'));
 module.exports = router;
