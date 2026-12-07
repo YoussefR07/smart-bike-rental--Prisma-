@@ -10,5 +10,10 @@ router.patch('/:id/status', authenticate, authorize('admin'), ctrl.updateStatus)
 router.get('/:id/lock-status', deviceAuth, ctrl.lockStatus);
 
 // Other members add their routes below: GET /, POST /, unlock, location
+const router = require('express').Router();
+const bikesController = require('../controllers/bikes.controller');
+
+router.get('/', bikesController.getBikes);
+router.post('/', bikesController.createBike);
 
 module.exports = router;

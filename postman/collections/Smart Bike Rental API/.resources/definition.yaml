@@ -1,0 +1,14 @@
+$kind: collection
+variables:
+  - key: base_url
+    value: http://localhost:3000/api
+  - key: ride_id
+    value: '4'
+  - key: end_station_id
+    value: '2'
+  - key: token
+    secret: true
+    disabled: false
+  - key: json_web_token_08ga
+    secret: true
+    disabled: false

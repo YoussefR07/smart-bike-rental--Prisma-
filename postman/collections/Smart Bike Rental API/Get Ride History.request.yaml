@@ -1,0 +1,48 @@
+$kind: http-request
+description: "Not mounted on main. Connect the rental router before sending."
+url: "{{base_url}}/rentals/history"
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+    token: "{{json_web_token_08ga}}"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Status code is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response is successful\", function () {\r
+
+      \    const data = pm.response.json();\r
+
+      \    pm.expect(data.success).to.eql(true);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Ride history is an array\", function () {\r
+
+      \    const data = pm.response.json();\r
+
+      \    pm.expect(data.data).to.be.an(\"array\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Count matches number of rides\", function () {\r
+
+      \    const data = pm.response.json();\r
+
+      \    pm.expect(data.count).to.eql(data.data.length);\r
+
+      });"
+    language: text/javascript
+order: 1000
