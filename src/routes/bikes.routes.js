@@ -10,7 +10,7 @@ router.patch('/:id/status', authenticate, authorize('admin'), ctrl.updateStatus)
 router.get('/:id/lock-status', deviceAuth, ctrl.lockStatus);
 
 // Other bike routes
-router.get('/', ctrl.getBikes);
-router.post('/', ctrl.createBike);
+router.get('/', authenticate, ctrl.getBikes);
+router.post('/', authenticate, authorize('admin'), ctrl.createBike);
 
 module.exports = router;
