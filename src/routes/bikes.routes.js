@@ -1,6 +1,6 @@
 const express = require('express');
 const { authenticate, authorize } = require('../middleware/auth');
-const { deviceAuth } = require('../middleware/deviceAuth');
+const deviceAuth = require('../middleware/deviceAuth');
 const ctrl = require('../controllers/bikes.controller');
 
 const router = express.Router();
