@@ -25,7 +25,6 @@ async function getLockStatus(bikeId) {
 }
 
 module.exports = { updateStatus, getLockStatus };
-const pool = require('../config/db'); // check the real file name in src/config
 
 async function listBikes({ status, station_id }) {
   const { rows } = await pool.query(
