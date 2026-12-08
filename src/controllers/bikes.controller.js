@@ -10,36 +10,11 @@ async function lockStatus(req, res) {
 
 
 async function getBikes(req, res) {
-  try {
-    const bikes = await bikesService.listBikes(req.query);
-    res.json(bikes);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
+  res.json(await bikesService.listBikes(req.query));
 }
 
 async function createBike(req, res) {
-  try {
-    const { bike_code, current_station_id } = req.body;
-
-    if (!bike_code || !current_station_id) {
-      return res.status(400).json({ error: 'bike_code and current_station_id are required' });
-    }
-    if (bike_code.length > 4) {
-      return res.status(400).json({ error: 'bike_code must be at most 4 characters' });
-    }
-
-    const bike = await bikesService.createBike({ bike_code, current_station_id });
-    res.status(201).json(bike);
-  } catch (err) {
-    if (err.code === '23505') {
-      return res.status(409).json({ error: 'A bike with this code already exists' });
-    }
-    if (err.code === '23503') {
-      return res.status(400).json({ error: 'Station does not exist' });
-    }
-    res.status(500).json({ error: err.message });
-  }
+  res.status(201).json(await bikesService.createBike(req.body));
 }
 
 module.exports = { updateStatus, lockStatus, getBikes, createBike };

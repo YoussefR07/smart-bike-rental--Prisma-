@@ -1,5 +1,6 @@
 
 const rentalsService = require('../services/rentals.service');
+const { positiveId } = require('../utils/validation');
 
 // GET /api/rentals/history
 async function getRideHistory(req, res, next) {
@@ -21,23 +22,9 @@ async function getRideHistory(req, res, next) {
 // POST /api/rentals/:id/end
 async function endRide(req, res, next) {
     try {
-        const rideId = Number(req.params.id);
+        const rideId = positiveId(req.params.id, 'ride ID');
         const userId = req.user.id;
-        const endStationId = Number(req.body.end_station_id);
-
-        if (!Number.isInteger(rideId) || rideId <= 0) {
-            return res.status(400).json({
-                success: false,
-                message: 'Invalid ride ID'
-            });
-        }
-
-        if (!Number.isInteger(endStationId) || endStationId <= 0) {
-            return res.status(400).json({
-                success: false,
-                message: 'A valid end_station_id is required'
-            });
-        }
+        const endStationId = positiveId(req.body.end_station_id, 'end_station_id');
 
         const ride = await rentalsService.endRide(
             rideId,

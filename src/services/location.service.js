@@ -1,8 +1,10 @@
 
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
+const { positiveId } = require('../utils/validation');
 
 async function updateLocation(bikeId, { lat, lng }) {
+   bikeId = positiveId(bikeId, 'bike ID');
    if (
     lat === undefined || lat === null || lat === '' ||
     lng === undefined || lng === null || lng === ''
@@ -10,7 +12,7 @@ async function updateLocation(bikeId, { lat, lng }) {
     throw new HttpError(400, 'Latitude and longitude are required');
 }
 
-    if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) {
+    if (![lat, lng].every(v => ['string', 'number'].includes(typeof v) && String(v).trim() && Number.isFinite(Number(v)))) {
         throw new HttpError(400, 'Invalid latitude or longitude');
     }
 
@@ -37,6 +39,7 @@ async function updateLocation(bikeId, { lat, lng }) {
 }
 
 async function getLocation(bikeId) {
+    bikeId = positiveId(bikeId, 'bike ID');
     const { rows } = await pool.query(
         `SELECT bike_id, lat, lng, location_updated_at
          FROM bikes

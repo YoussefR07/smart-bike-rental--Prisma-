@@ -1,11 +1,10 @@
 const crypto = require('crypto');
 const HttpError = require('../utils/httpError');
 const pool = require('../config/db');
+const { positiveId } = require('../utils/validation');
 
 const unlockBike = async (bikeId, userId, qrPayload) => {
-  if (!/^\d+$/.test(String(bikeId)) || Number(bikeId) <= 0) {
-    throw new HttpError(400, 'Invalid bike ID');
-  }
+  bikeId = positiveId(bikeId, 'bike ID');
   const client = await pool.connect(); // Get a client from the pool
 
   try {

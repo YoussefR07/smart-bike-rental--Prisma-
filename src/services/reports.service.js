@@ -1,12 +1,30 @@
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
+const { positiveId } = require('../utils/validation');
 
 async function createReport(reporterId, body = {}) {
     const { bike_id, ride_id, report_type, category, description, photo_url } = body;
+    positiveId(bike_id, 'bike_id');
+    if (ride_id !== undefined && ride_id !== null) positiveId(ride_id, 'ride_id');
+    if (typeof description !== 'string' || !description.trim()) {
+        throw new HttpError(400, 'description must be a non-empty string');
+    }
+    if (photo_url !== undefined && photo_url !== null &&
+        (typeof photo_url !== 'string' || photo_url.length > 500)) {
+        throw new HttpError(400, 'photo_url must be a string of at most 500 characters');
+    }
 
     if (!bike_id || !report_type || !category ||
         !description || !String(description).trim()) {
         throw new HttpError(400, 'bike_id, report_type, category and description are required');
+    }
+
+    if (ride_id !== undefined && ride_id !== null) {
+        const { rows } = await pool.query(
+            'SELECT ride_id FROM rides WHERE ride_id = $1 AND user_id = $2 AND bike_id = $3',
+            [ride_id, reporterId, bike_id]
+        );
+        if (!rows[0]) throw new HttpError(400, 'ride_id must refer to your ride on this bike');
     }
 
     try {

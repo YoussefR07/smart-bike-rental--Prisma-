@@ -1,5 +1,6 @@
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
+const { text } = require('../utils/validation');
 
 // GET: every station + how many bikes are free there
 async function listWithOccupancy() {
@@ -24,8 +25,7 @@ async function createStation(body) {
   const min = body.min_bikes_threshold ?? 0;
   const max = body.max_bikes_threshold ?? dock_capacity;
 
-  if (typeof name !== 'string' || !name.trim())
-    throw new HttpError(400, 'name is required');
+  text(name, 'name', 100);
   if (typeof latitude !== 'number' || latitude < -90 || latitude > 90)
     throw new HttpError(400, 'latitude must be a number between -90 and 90');
   if (typeof longitude !== 'number' || longitude < -180 || longitude > 180)

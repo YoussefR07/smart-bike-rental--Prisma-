@@ -1,5 +1,6 @@
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
+const { text } = require('../utils/validation');
 
 const PROFILE_COLUMNS =
   'user_id, email, full_name, phone, role, created_at';
@@ -19,8 +20,9 @@ async function updateProfile(userId, { full_name, phone }) {
   if (full_name === undefined && phone === undefined) {
     throw new HttpError(400, 'Nothing to update');
   }
-  if (full_name !== undefined && !String(full_name).trim()) {
-    throw new HttpError(400, 'Name cannot be empty');
+  if (full_name !== undefined) full_name = text(full_name, 'full_name', 100);
+  if (phone !== undefined && (typeof phone !== 'string' || phone.length > 20)) {
+    throw new HttpError(400, 'phone must be a string of at most 20 characters');
   }
 
   const { rows } = await pool.query(

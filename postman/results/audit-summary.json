@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-12-08T18:06:29.255Z",
+  "regressionTests": {
+    "command": "npm test",
+    "passed": 48,
+    "failed": 0,
+    "skipped": 0,
+    "database": "Temporary bike_api_test_<pid> database; created and dropped by test hooks"
+  },
+  "postman": {
+    "collection": "M3 - All",
+    "assertionsPassed": 43,
+    "failed": 0,
+    "requests": 37
+  },
+  "syntax": {
+    "javascriptFiles": 35,
+    "postmanRequests": 84,
+    "failures": 0
+  },
+  "dependencies": {
+    "command": "npm audit --audit-level=low",
+    "vulnerabilities": 0,
+    "nodemonStartAndRestart": "passed"
+  },
+  "github": {
+    "pullRequest": 31,
+    "ciChecksConfigured": false
+  },
+  "knownLimitations": [
+    "API only: GET / returns 404; no website frontend",
+    "Ride distance is a fixed 6 km project assumption"
+  ]
+}

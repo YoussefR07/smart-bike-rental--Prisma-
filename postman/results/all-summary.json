@@ -1,7 +1,7 @@
 {
   "collection": "M3 - All",
   "runner": "Newman 6.2.3",
-  "executedAt": "2026-12-08T17:48:18.862Z",
+  "executedAt": "2026-12-08T18:05:57.732Z",
   "baseUrl": "http://localhost:3000/api",
   "database": "Isolated local PostgreSQL 18 on port 5433",
   "stats": {
