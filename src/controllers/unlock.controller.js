@@ -1,33 +1,8 @@
 const { unlockBike } = require('../services/unlock.service');
-
-const handleUnlock = async (req, res) => {
-    try {
-    const bikeId = req.params.id;
-    
-    // TODO: Once Auth is ready, use req.user.id. 
-    // For now, since auth isn't ready, we hardcode a user ID (e.g., 1) for testing.
-    const userId = 1; 
-    const pricingPlanId = 1; // <--- ADDED THIS LINE
-
-    // <--- UPDATED THIS LINE TO PASS THE PRICING PLAN ID
-    const ride = await unlockBike(bikeId, userId, pricingPlanId);
-
-    res.status(200).json({
-      message: 'Bike unlocked successfully',
-      data: ride
-    });
-  } catch (error) {
-    console.error("Unlock Error:", error.message);
-    
-    if (error.message === 'Bike not found') {
-      return res.status(404).json({ error: error.message });
-    }
-    if (error.message === 'Bike is already unlocked') {
-      return res.status(400).json({ error: error.message });
-    }
-    
-    res.status(500).json({ error: 'Internal server error' });
-  }
-};
-
+async function handleUnlock(req, res, next) {
+  try {
+    const rental = await unlockBike(req.params.id, req.user.id, req.body.qr_payload);
+    res.status(201).json({ message: 'Bike unlocked successfully', rental });
+  } catch (error) { next(error); }
+}
 module.exports = { handleUnlock };

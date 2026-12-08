@@ -1,0 +1,455 @@
+{
+  "collection": "M3 - All",
+  "runner": "Newman 6.2.3",
+  "executedAt": "2026-12-08T17:48:18.862Z",
+  "baseUrl": "http://localhost:3000/api",
+  "database": "Isolated local PostgreSQL 18 on port 5433",
+  "stats": {
+    "iterations": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    },
+    "items": {
+      "total": 36,
+      "pending": 0,
+      "failed": 0
+    },
+    "scripts": {
+      "total": 37,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequests": {
+      "total": 36,
+      "pending": 0,
+      "failed": 0
+    },
+    "requests": {
+      "total": 37,
+      "pending": 0,
+      "failed": 0
+    },
+    "tests": {
+      "total": 36,
+      "pending": 0,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 43,
+      "pending": 0,
+      "failed": 0
+    },
+    "testScripts": {
+      "total": 36,
+      "pending": 0,
+      "failed": 0
+    },
+    "prerequestScripts": {
+      "total": 1,
+      "pending": 0,
+      "failed": 0
+    }
+  },
+  "failures": [],
+  "requests": [
+    {
+      "name": "POST /auth/login - log in as rider",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        },
+        {
+          "name": "Login returns a token",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /auth/login - log in as admin",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        },
+        {
+          "name": "Login returns a token",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /users/me - read profile",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "PATCH /users/me - update profile",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /users/me/stats - read rider statistics",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /users/me - reject missing token",
+      "status": 401,
+      "assertions": [
+        {
+          "name": "Status is 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /stations - list stations",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /stations - reject rider",
+      "status": 403,
+      "assertions": [
+        {
+          "name": "Status is 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /stations - reject missing token",
+      "status": 401,
+      "assertions": [
+        {
+          "name": "Status is 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /stations - create station as admin",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "Status is 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /bikes - list bikes",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /bikes?status=available&station_id=1 - filter available bikes at station",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /bikes - reject rider",
+      "status": 403,
+      "assertions": [
+        {
+          "name": "Status is 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "PATCH /bikes/{{bikeId}}/status - reject rider",
+      "status": 403,
+      "assertions": [
+        {
+          "name": "Status is 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /bikes - reject missing token",
+      "status": 401,
+      "assertions": [
+        {
+          "name": "Status is 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /bikes - create bike as admin",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "Status is 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /bikes - create bike as admin",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "Status is 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "PATCH /bikes/{{bikeId}}/status - set available as admin",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /bikes/{{bikeId}}/unlock - reject wrong QR",
+      "status": 400,
+      "assertions": [
+        {
+          "name": "Status is 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /bikes/{{bikeId}}/unlock - unlock bike",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "Status is 201",
+          "passed": true
+        },
+        {
+          "name": "Rental belongs to rider",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /bikes/{{bikeId}}/unlock - reject second unlock",
+      "status": 409,
+      "assertions": [
+        {
+          "name": "Status is 409",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /bikes/9999/unlock - reject unknown bike",
+      "status": 404,
+      "assertions": [
+        {
+          "name": "Status is 404",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /rentals/{{rentalId}}/end - return bike after unlock checks",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /bikes/{{bikeId}}/unlock - prepare active ride",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "Status is 201",
+          "passed": true
+        },
+        {
+          "name": "Rental belongs to rider",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /rentals/{{rentalId}}/end - end ride",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /rentals/{{rentalId}}/end - reject already ended ride",
+      "status": 409,
+      "assertions": [
+        {
+          "name": "Status is 409",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /rentals/history - read ride history",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        },
+        {
+          "name": "History contains completed rental",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /bikes/{{bikeId}}/lock-status - reject missing device key",
+      "status": 401,
+      "assertions": [
+        {
+          "name": "Status is 401",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /bikes/{{bikeId}}/lock-status - read lock command",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        },
+        {
+          "name": "Bike is locked",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /bikes/{{bikeId}}/location - reject invalid latitude",
+      "status": 400,
+      "assertions": [
+        {
+          "name": "Status is 400",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /bikes/{{bikeId}}/location - update coordinates",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /bikes/{{bikeId}}/location - read coordinates as rider",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        },
+        {
+          "name": "Coordinates match device update",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "POST /reports - report bike issue",
+      "status": 201,
+      "assertions": [
+        {
+          "name": "Status is 201",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /reports - reject rider",
+      "status": 403,
+      "assertions": [
+        {
+          "name": "Status is 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /reports - list reports as admin",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /admin/stats - reject rider",
+      "status": 403,
+      "assertions": [
+        {
+          "name": "Status is 403",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "GET /admin/stats - read admin statistics",
+      "status": 200,
+      "assertions": [
+        {
+          "name": "Status is 200",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}
