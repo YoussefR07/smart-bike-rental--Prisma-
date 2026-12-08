@@ -39,3 +39,7 @@ npm exec --yes --package=newman -- newman run postman/parts/all.postman_collecti
 For a Postman screenshot, import all.postman_collection.json, select M3 - All, choose Run, leave all requests enabled and use one iteration. Capture the Results view after it shows all 43 assertions passed. A Newman pass does not by itself provide a Postman app screenshot.
 
 The local setup for this submission uses an isolated PostgreSQL 18 cluster on localhost:5433, explicitly requested because the existing localhost:5432 credentials were rejected. This machine's connection password stays in .env and is never exported.
+
+## Postman app verification
+
+The M3 - All collection also passed in Postman Desktop on December 8, 2026: 43 passed, 0 failed, 0 skipped, 0 errors. See ../results/all-green.jpg. Authentication is the first folder so Postman preserves login-first execution when importing.
