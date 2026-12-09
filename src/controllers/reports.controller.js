@@ -15,9 +15,12 @@ async function createReport(req, res) {
 }
 
 async function listReports(req, res) {
+    if (!isAdmin(req)) {
+        throw new HttpError(403, 'Admin only');
+    }
     const result = await reportsService.listReports({
         userId: currentUserId(req),
-        isAdmin: isAdmin(req),
+        isAdmin: true,
         status: req.query.status
     });
     res.json(result);
