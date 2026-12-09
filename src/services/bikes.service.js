@@ -24,7 +24,6 @@ async function getLockStatus(bikeId) {
   return { command: rows[0].lock_state === 'UNLOCKED' ? 'UNLOCK' : 'LOCK' };
 }
 
-module.exports = { updateStatus, getLockStatus };
 
 async function listBikes({ status, station_id }) {
   const { rows } = await pool.query(
@@ -48,4 +47,4 @@ async function createBike({ bike_code, current_station_id }) {
   return rows[0];
 }
 
-module.exports = { listBikes, createBike };
+module.exports = { listBikes, createBike ,updateStatus, getLockStatus };
