@@ -1,13 +1,27 @@
 const bikesService = require('../services/bikes.service');
-
-async function updateStatus(req, res) {
-  res.json(await bikesService.updateStatus(req.params.id, req.body.status));
+async function updateStatus(req, res, next) {
+  try {
+    const result = await bikesService.updateStatus(req.params.id, req.body.status);
+    res.json(result);
+  } catch (err) {
+    if (err.statusCode || err.status) {
+      return res.status(err.statusCode || err.status).json({ error: err.message });
+    }
+    next ? next(err) : res.status(500).json({ error: err.message });
+  }
 }
 
-async function lockStatus(req, res) {
-  res.json(await bikesService.getLockStatus(req.params.id));
+async function lockStatus(req, res, next) {
+  try {
+    const result = await bikesService.getLockStatus(req.params.id);
+    res.json(result);
+  } catch (err) {
+    if (err.statusCode || err.status) {
+      return res.status(err.statusCode || err.status).json({ error: err.message });
+    }
+    next ? next(err) : res.status(500).json({ error: err.message });
+  }
 }
-
 
 async function getBikes(req, res) {
   try {
