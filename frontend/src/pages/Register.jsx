@@ -73,6 +73,10 @@ export default function Register() {
         <input id="full_name" name="full_name" autoComplete="name"
           value={form.full_name} onChange={onChange} required />
 
+        <label htmlFor="email">Email</label>
+        <input id="email" name="email" type="email" autoComplete="email"
+          value={form.email} onChange={onChange} required />
+
         <label htmlFor="affiliation">I am a</label>
         <select id="affiliation" name="affiliation"
           value={form.affiliation} onChange={onChange}>
