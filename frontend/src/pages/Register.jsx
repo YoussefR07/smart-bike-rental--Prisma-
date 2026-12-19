@@ -10,7 +10,7 @@ export default function Register() {
 
   // Field names must match your M3 register endpoint
   const [form, setForm] = useState({
-    name: "", email: "", password: "", confirm: "",
+    full_name: "", email: "", password: "", confirm: "", affiliation: "student",
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -69,14 +69,17 @@ export default function Register() {
 
         {error && <div className="auth-error" role="alert">{error}</div>}
 
-        <label htmlFor="name">Full name</label>
-        <input id="name" name="name" autoComplete="name"
-          value={form.name} onChange={onChange} required />
+        <label htmlFor="full_name">Full name</label>
+        <input id="full_name" name="full_name" autoComplete="name"
+          value={form.full_name} onChange={onChange} required />
 
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="email"
-          value={form.email} onChange={onChange} required />
-
+        <label htmlFor="affiliation">I am a</label>
+        <select id="affiliation" name="affiliation"
+          value={form.affiliation} onChange={onChange}>
+          <option value="student">Student</option>
+          <option value="staff">Staff</option>
+          <option value="other">Other</option>
+        </select>
         <label htmlFor="password">Password</label>
         <input id="password" name="password" type="password"
           autoComplete="new-password"
