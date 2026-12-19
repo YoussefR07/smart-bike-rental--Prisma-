@@ -1,3 +1,106 @@
+import { useEffect, useState } from "react";
+import api from "../api/client";
+import "./HistoryProfile.css";
+
 export default function Profile() {
-  return <h1>Profile</h1>;
+  const [profile, setProfile] = useState(null);
+  const [stats, setStats] = useState(null);
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const [me, st] = await Promise.all([
+          api.get("/users/me"),
+          api.get("/users/me/stats"),
+        ]);
+        setProfile(me.data);
+        setStats(st.data);
+        setFullName(me.data.full_name || "");
+        setPhone(me.data.phone || "");
+      } catch (err) {
+        setError(err.response?.data?.error || "Could not load your profile.");
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
+
+  async function handleSave(e) {
+    e.preventDefault();
+    setSaving(true);
+    setMessage("");
+    setError("");
+    try {
+      const res = await api.patch("/users/me", {
+        full_name: fullName.trim(),
+        phone: phone.trim(),
+      });
+      setProfile(res.data);
+      setMessage("Profile saved.");
+    } catch (err) {
+      setError(err.response?.data?.error || "Could not save your changes.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (loading) return <p className="page">Loading your profile...</p>;
+  if (!profile) return <p className="page error">{error || "No profile found."}</p>;
+
+  return (
+    <div className="page">
+      <h1>My Profile</h1>
+      <p className="muted">{profile.email}</p>
+
+      <form className="card form" onSubmit={handleSave}>
+        <label>
+          Full name
+          <input
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            required
+          />
+        </label>
+        <label>
+          Phone
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} />
+        </label>
+        <button className="btn" type="submit" disabled={saving}>
+          {saving ? "Saving..." : "Save changes"}
+        </button>
+      </form>
+
+      {message && <p>{message}</p>}
+      {error && <p className="error">{error}</p>}
+
+      <h2>My stats</h2>
+      {!stats || stats.total_rides === 0 ? (
+        <p className="muted">
+          No rides yet. Your stats will appear after your first ride.
+        </p>
+      ) : (
+        <div className="stats">
+          <div className="card stat">
+            <strong>{stats.total_rides}</strong>Rides
+          </div>
+          <div className="card stat">
+            <strong>{stats.total_km.toFixed(1)}</strong>km ridden
+          </div>
+          <div className="card stat">
+            <strong>{stats.total_co2_saved_g.toFixed(0)}</strong>g CO2 saved
+          </div>
+          <div className="card stat">
+            <strong>{stats.total_kcal.toFixed(0)}</strong>kcal burned
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
