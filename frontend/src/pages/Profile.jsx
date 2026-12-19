@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api/client";
+import "./HistoryProfile.css";
 
 export default function Profile() {
   const [profile, setProfile] = useState(null);
@@ -50,15 +51,15 @@ export default function Profile() {
     }
   }
 
-  if (loading) return <p>Loading your profile...</p>;
-  if (!profile) return <p>{error || "No profile found."}</p>;
+  if (loading) return <p className="page">Loading your profile...</p>;
+  if (!profile) return <p className="page error">{error || "No profile found."}</p>;
 
   return (
-    <div>
+    <div className="page">
       <h1>My Profile</h1>
-      <p>{profile.email}</p>
+      <p className="muted">{profile.email}</p>
 
-      <form onSubmit={handleSave}>
+      <form className="card form" onSubmit={handleSave}>
         <label>
           Full name
           <input
@@ -71,24 +72,34 @@ export default function Profile() {
           Phone
           <input value={phone} onChange={(e) => setPhone(e.target.value)} />
         </label>
-        <button type="submit" disabled={saving}>
+        <button className="btn" type="submit" disabled={saving}>
           {saving ? "Saving..." : "Save changes"}
         </button>
       </form>
 
       {message && <p>{message}</p>}
-      {error && <p>{error}</p>}
+      {error && <p className="error">{error}</p>}
 
       <h2>My stats</h2>
       {!stats || stats.total_rides === 0 ? (
-        <p>No rides yet. Your stats will appear after your first ride.</p>
+        <p className="muted">
+          No rides yet. Your stats will appear after your first ride.
+        </p>
       ) : (
-        <ul>
-          <li>Rides: {stats.total_rides}</li>
-          <li>Distance: {stats.total_km.toFixed(1)} km</li>
-          <li>CO2 saved: {stats.total_co2_saved_g.toFixed(0)} g</li>
-          <li>Calories burned: {stats.total_kcal.toFixed(0)} kcal</li>
-        </ul>
+        <div className="stats">
+          <div className="card stat">
+            <strong>{stats.total_rides}</strong>Rides
+          </div>
+          <div className="card stat">
+            <strong>{stats.total_km.toFixed(1)}</strong>km ridden
+          </div>
+          <div className="card stat">
+            <strong>{stats.total_co2_saved_g.toFixed(0)}</strong>g CO2 saved
+          </div>
+          <div className="card stat">
+            <strong>{stats.total_kcal.toFixed(0)}</strong>kcal burned
+          </div>
+        </div>
       )}
     </div>
   );

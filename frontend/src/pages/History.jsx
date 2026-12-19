@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api/client";
+import "./HistoryProfile.css";
 
 function formatDate(value) {
   if (!value) return "-";
@@ -35,28 +36,35 @@ export default function History() {
     load();
   }, []);
 
-  if (loading) return <p>Loading your rides...</p>;
-  if (error) return <p>{error}</p>;
+  if (loading) return <p className="page">Loading your rides...</p>;
+  if (error) return <p className="page error">{error}</p>;
   if (rides.length === 0) {
     return (
-      <div>
+      <div className="page">
         <h1>Ride History</h1>
-        <p>No rides yet. Unlock a bike to start your first ride.</p>
+        <p className="muted">
+          No rides yet. Unlock a bike to start your first ride.
+        </p>
       </div>
     );
   }
 
   return (
-    <div>
+    <div className="page">
       <h1>Ride History</h1>
-      <ul>
+      <ul className="ride-list">
         {rides.map((ride) => (
-          <li key={ride.ride_id}>
-            <strong>Bike {ride.bike_code}</strong> ({ride.status})
-            <br />
-            {ride.start_station} → {ride.end_station || "in progress"}
-            <br />
-            {formatDate(ride.start_time)} · {formatKm(ride.distance_m)}
+          <li className="card" key={ride.ride_id}>
+            <div className="ride-top">
+              <span>Bike {ride.bike_code}</span>
+              <span className="badge">{ride.status}</span>
+            </div>
+            <div>
+              {ride.start_station} → {ride.end_station || "in progress"}
+            </div>
+            <div className="muted">
+              {formatDate(ride.start_time)} · {formatKm(ride.distance_m)}
+            </div>
           </li>
         ))}
       </ul>
