@@ -1,3 +1,73 @@
+import { useEffect, useState } from "react";
+import api from "../api/client";
+import "./HistoryProfile.css";
+
+function formatDate(value) {
+  if (!value) return "-";
+  return new Date(value).toLocaleString();
+}
+
+function formatKm(meters) {
+  if (meters === null || meters === undefined) return "-";
+  return (Number(meters) / 1000).toFixed(1) + " km";
+}
+
 export default function History() {
-  return <h1>History</h1>;
+  const [rides, setRides] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const res = await api.get("/rentals/history");
+        const data = res.data;
+        // Accept either a plain array or an object that wraps the list
+        const list = Array.isArray(data)
+          ? data
+        : data.data || data.rides || data.history || [];
+        setRides(list);
+      } catch (err) {
+        setError(err.response?.data?.error || "Could not load your ride history.");
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
+
+  if (loading) return <p className="page">Loading your rides...</p>;
+  if (error) return <p className="page error">{error}</p>;
+  if (rides.length === 0) {
+    return (
+      <div className="page">
+        <h1>Ride History</h1>
+        <p className="muted">
+          No rides yet. Unlock a bike to start your first ride.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page">
+      <h1>Ride History</h1>
+      <ul className="ride-list">
+        {rides.map((ride) => (
+          <li className="card" key={ride.ride_id}>
+            <div className="ride-top">
+              <span>Bike {ride.bike_code}</span>
+              <span className="badge">{ride.status}</span>
+            </div>
+            <div>
+              {ride.start_station} → {ride.end_station || "in progress"}
+            </div>
+            <div className="muted">
+              {formatDate(ride.start_time)} · {formatKm(ride.distance_m)}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
