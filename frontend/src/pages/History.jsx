@@ -25,7 +25,7 @@ export default function History() {
         // Accept either a plain array or an object that wraps the list
         const list = Array.isArray(data)
           ? data
-          : data.rides || data.history || [];
+        : data.data || data.rides || data.history || [];
         setRides(list);
       } catch (err) {
         setError(err.response?.data?.error || "Could not load your ride history.");

@@ -28,7 +28,7 @@ export default function Unlock() {
       const res = await api.post(`/bikes/${bikeId}/unlock`, {
         qr_payload: qrPayload.trim(),
       });
-      navigate("/ride", { state: { ride: res.data.ride, bikeId } });
+      navigate("/ride", { state: { ride: res.data.data, bikeId } });
     } catch (err) {
       if (!err.response) {
         setError("Cannot reach the server. Check your internet and try again.");
