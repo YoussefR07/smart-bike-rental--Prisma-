@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../../../api/client";
+import api from "../../api/client";
 import DataTable from "../../components/DataTable";
 
 const errMsg = (e) => e.response?.data?.message || e.message;
