@@ -1,84 +1,119 @@
-import { useEffect, useState } from "react";
-import api from "../../../api/client";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import api from "../../api/client";
+import "../report.css";
+
+const toList = (body) =>
+  Array.isArray(body) ? body : body?.data ?? body?.reports ?? [];
+
+// Columns of the bike_reports table (see reports.service.js)
+const normalize = (r) => ({
+  id: r.bike_report_id,
+  bike: `Bike #${r.bike_id}`,
+  reporter: `User #${r.reporter_id}`,
+  type: r.report_type,
+  category: r.category,
+  description: r.description ?? "",
+  status: r.status ?? "open",
+  createdAt: r.created_at,
+});
+
+// open, assigned, in_progress -> red; resolved -> green; rejected -> grey
+const badgeClass = (s) =>
+  s === "resolved" ? "done" : s === "rejected" ? "" : "open";
+
+const label = (s) => String(s).replace("_", " ");
 
 export default function AdminReports() {
   const [reports, setReports] = useState([]);
-  const [status, setStatus] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [filter, setFilter] = useState("all");
+  const [state, setState] = useState("loading"); // loading | ok | error
 
-  async function loadReports() {
+  const load = useCallback(async (signal) => {
+    setState("loading");
     try {
-      setLoading(true);
-      const res = await api.get("/reports", {
-        params: status ? { status } : {},
-      });
-      setReports(res.data);
-      setError("");
+      const res = await api.get("/reports", { signal });
+      setReports(toList(res.data).map(normalize));
+      setState("ok");
     } catch (err) {
-      setError(err.response?.data?.error || "Could not load reports.");
-    } finally {
-      setLoading(false);
+      if (err.code !== "ERR_CANCELED") setState("error");
     }
-  }
+  }, []);
 
   useEffect(() => {
-    loadReports();
-  }, [status]);
+    const ctrl = new AbortController();
+    load(ctrl.signal);
+    return () => ctrl.abort();
+  }, [load]);
+
+  const statuses = useMemo(
+    () => [...new Set(reports.map((r) => r.status))],
+    [reports]
+  );
+
+  const visible = useMemo(() => {
+    const list =
+      filter === "all" ? reports : reports.filter((r) => r.status === filter);
+    return [...list].sort(
+      (a, b) => new Date(b.createdAt ?? 0) - new Date(a.createdAt ?? 0)
+    );
+  }, [reports, filter]);
 
   return (
-    <main className="admin-page">
-      <h1>Manage Reports</h1>
-      <p>Review reports submitted by bike rental users.</p>
+    <main className="rep-admin">
+      <h1>Reports</h1>
 
-      {error && <p role="alert" className="admin-error">{error}</p>}
-
-      <section className="admin-section">
+      <div className="rep-filter">
         <label>
-          Filter by status:{" "}
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">All reports</option>
-            <option value="open">Open</option>
-            <option value="resolved">Resolved</option>
+          Status
+          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+            <option value="all">All ({reports.length})</option>
+            {statuses.map((s) => (
+              <option key={s} value={s}>
+                {label(s)}
+              </option>
+            ))}
           </select>
         </label>
-      </section>
+      </div>
 
-      <section className="admin-section">
-        <h2>Reports</h2>
-        {loading ? <p>Loading reports...</p> : reports.length === 0 ? (
-          <p>No reports found.</p>
-        ) : (
-          <div className="admin-table-wrapper">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Report ID</th>
-                  <th>Bike ID</th>
-                  <th>Type</th>
-                  <th>Category</th>
-                  <th>Description</th>
-                  <th>Status</th>
-                  <th>Created</th>
-                </tr>
-              </thead>
-              <tbody>
-                {reports.map((report) => (
-                  <tr key={report.bike_report_id}>
-                    <td>{report.bike_report_id}</td>
-                    <td>{report.bike_id}</td>
-                    <td>{report.report_type}</td>
-                    <td>{report.category}</td>
-                    <td>{report.description}</td>
-                    <td>{report.status}</td>
-                    <td>{report.created_at ? new Date(report.created_at).toLocaleString() : "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      {state === "loading" && <div className="rep-msg">Loading reports...</div>}
+
+      {state === "error" && (
+        <div className="rep-msg error" role="alert">
+          Could not load reports.
+          <br />
+          <button className="rep-btn" onClick={() => load()}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {state === "ok" && visible.length === 0 && (
+        <div className="rep-msg">No reports.</div>
+      )}
+
+      {state === "ok" && (
+        <ul className="rep-list">
+          {visible.map((r) => (
+            <li key={r.id} className="rep-item">
+              <header>
+                <h2>{r.bike}</h2>
+                <span className={`rep-badge ${badgeClass(r.status)}`}>
+                  {label(r.status)}
+                </span>
+              </header>
+              <p>{r.description}</p>
+              <p className="rep-meta">
+                {r.type} · {r.category}
+              </p>
+              <p className="rep-meta">
+                {r.reporter}
+                {r.createdAt && ` · ${new Date(r.createdAt).toLocaleString()}`}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }

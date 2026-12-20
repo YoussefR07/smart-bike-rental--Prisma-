@@ -24,7 +24,9 @@ export function AuthProvider({ children }) {
 
     const login = useCallback((token) => {
         localStorage.setItem("token", token);
-        setUser(userFromToken(token));
+        const u = userFromToken(token);
+        setUser(u);
+        return u;
     }, []);
 
     const logout = useCallback(async () => {

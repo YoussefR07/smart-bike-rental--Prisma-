@@ -6,7 +6,7 @@ const handleUnlock = async (req, res) => {
     
     // TODO: Once Auth is ready, use req.user.id. 
     // For now, since auth isn't ready, we hardcode a user ID (e.g., 1) for testing.
-    const userId = 1; 
+   const userId = req.user.id;
     const pricingPlanId = 1; // <--- ADDED THIS LINE
 
     // <--- UPDATED THIS LINE TO PASS THE PRICING PLAN ID
