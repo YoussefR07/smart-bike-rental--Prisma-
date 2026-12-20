@@ -1,18 +1,27 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import api from "../../api/client";
-import "../Report.css";
+import "../report.css";
 
-const toList = (body) => (Array.isArray(body) ? body : body?.data ?? body?.reports ?? []);
+const toList = (body) =>
+  Array.isArray(body) ? body : body?.data ?? body?.reports ?? [];
 
-// ONE place to adapt to your API's report fields
+// Columns of the bike_reports table (see reports.service.js)
 const normalize = (r) => ({
-  id: r.report_id ?? r.id,
-  bike: r.bike_code ?? r.code ?? `Bike #${r.bike_id}`,
-  reporter: r.reporter_name ?? r.full_name ?? r.user_email ?? `User #${r.user_id ?? "?"}`,
+  id: r.bike_report_id,
+  bike: `Bike #${r.bike_id}`,
+  reporter: `User #${r.reporter_id}`,
+  type: r.report_type,
+  category: r.category,
   description: r.description ?? "",
-  status: String(r.status ?? "open").toLowerCase(),
-  createdAt: r.created_at ?? r.reported_at ?? null,
+  status: r.status ?? "open",
+  createdAt: r.created_at,
 });
+
+// open, assigned, in_progress -> red; resolved -> green; rejected -> grey
+const badgeClass = (s) =>
+  s === "resolved" ? "done" : s === "rejected" ? "" : "open";
+
+const label = (s) => String(s).replace("_", " ");
 
 export default function AdminReports() {
   const [reports, setReports] = useState([]);
@@ -36,19 +45,22 @@ export default function AdminReports() {
     return () => ctrl.abort();
   }, [load]);
 
-  // Filter options come from the data, so any status value your schema uses works
-  const statuses = useMemo(() => [...new Set(reports.map((r) => r.status))], [reports]);
+  const statuses = useMemo(
+    () => [...new Set(reports.map((r) => r.status))],
+    [reports]
+  );
 
   const visible = useMemo(() => {
-    const list = filter === "all" ? reports : reports.filter((r) => r.status === filter);
-    return [...list].sort((a, b) => new Date(b.createdAt ?? 0) - new Date(a.createdAt ?? 0));
+    const list =
+      filter === "all" ? reports : reports.filter((r) => r.status === filter);
+    return [...list].sort(
+      (a, b) => new Date(b.createdAt ?? 0) - new Date(a.createdAt ?? 0)
+    );
   }, [reports, filter]);
-
-  const isOpen = (s) => ["open", "pending", "new"].includes(s);
 
   return (
     <main className="rep-admin">
-      <h1>Damage reports</h1>
+      <h1>Reports</h1>
 
       <div className="rep-filter">
         <label>
@@ -56,7 +68,9 @@ export default function AdminReports() {
           <select value={filter} onChange={(e) => setFilter(e.target.value)}>
             <option value="all">All ({reports.length})</option>
             {statuses.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>
+                {label(s)}
+              </option>
             ))}
           </select>
         </label>
@@ -66,12 +80,17 @@ export default function AdminReports() {
 
       {state === "error" && (
         <div className="rep-msg error" role="alert">
-          Could not load reports.<br />
-          <button className="rep-btn" onClick={() => load()}>Try again</button>
+          Could not load reports.
+          <br />
+          <button className="rep-btn" onClick={() => load()}>
+            Try again
+          </button>
         </div>
       )}
 
-      {state === "ok" && visible.length === 0 && <div className="rep-msg">No reports.</div>}
+      {state === "ok" && visible.length === 0 && (
+        <div className="rep-msg">No reports.</div>
+      )}
 
       {state === "ok" && (
         <ul className="rep-list">
@@ -79,9 +98,14 @@ export default function AdminReports() {
             <li key={r.id} className="rep-item">
               <header>
                 <h2>{r.bike}</h2>
-                <span className={`rep-badge ${isOpen(r.status) ? "open" : "done"}`}>{r.status}</span>
+                <span className={`rep-badge ${badgeClass(r.status)}`}>
+                  {label(r.status)}
+                </span>
               </header>
               <p>{r.description}</p>
+              <p className="rep-meta">
+                {r.type} · {r.category}
+              </p>
               <p className="rep-meta">
                 {r.reporter}
                 {r.createdAt && ` · ${new Date(r.createdAt).toLocaleString()}`}
