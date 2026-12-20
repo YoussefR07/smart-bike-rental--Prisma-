@@ -66,12 +66,9 @@ async function endRide(rideId, userId, endStationId) {
             throw new HttpError(409, 'Ride is not active');
         }
 
-        if (
-            ride.bike_status !== 'in_use' ||
-            ride.lock_state !== 'UNLOCKED'
-        ) {
-            throw new HttpError(409, 'Bike is not in a valid rental state');
-        }
+       if (ride.bike_status !== 'in_use') {
+    throw new HttpError(409, 'Bike is not in a valid rental state');
+}
 
         // Lock and validate the ending station
         const stationResult = await client.query(

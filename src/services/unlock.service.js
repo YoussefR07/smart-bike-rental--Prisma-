@@ -8,20 +8,19 @@ const unlockBike = async (bikeId, userId, pricingPlanId) => {
     await client.query('BEGIN'); // START TRANSACTION
 
     // 1. Check if bike exists, is locked, and get its current station
-    const bikeResult = await client.query('SELECT lock_state, current_station_id FROM bikes WHERE bike_id = $1 FOR UPDATE', [bikeId]);
-    
+    const bikeResult = await client.query('SELECT status, lock_state, current_station_id FROM bikes WHERE bike_id = $1 FOR UPDATE', [bikeId]);
     if (bikeResult.rows.length === 0) {
       throw new Error('Bike not found');
     }
     
-    if (bikeResult.rows[0].lock_state === 'UNLOCKED') {
-      throw new Error('Bike is already unlocked');
-    }
+   if (bikeResult.rows[0].status !== 'available') {
+  throw new Error('Bike is not available');
+}
 
     const startStationId = bikeResult.rows[0].current_station_id;
 
     // 2. Update the bike to unlocked
-    await client.query("UPDATE bikes SET lock_state = 'UNLOCKED', current_station_id = NULL WHERE bike_id = $1", [bikeId]);
+   await client.query("UPDATE bikes SET status = 'in_use', current_station_id = NULL WHERE bike_id = $1", [bikeId]);
 
     // Generate a unique ID for the client
     const clientRideUuid = crypto.randomUUID();
