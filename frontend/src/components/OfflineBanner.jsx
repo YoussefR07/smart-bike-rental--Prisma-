@@ -1,3 +1,34 @@
+import { useEffect, useState } from "react";
+
 export default function OfflineBanner() {
-  return null;
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
+
+  if (isOnline) return null;
+
+  return (
+    <div
+      style={{
+        backgroundColor: "#b45309",
+        color: "white",
+        padding: "10px",
+        textAlign: "center",
+        fontWeight: "bold",
+      }}
+    >
+      You are currently offline. Some features may not work.
+    </div>
+  );
 }

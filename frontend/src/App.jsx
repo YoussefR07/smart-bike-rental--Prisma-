@@ -1,8 +1,9 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider } from "./context/AuthContext";
-import ProtectedRoute from "./components/ProtectedRoute";
-import Navbar from "./components/Navbar";
+import { AuthProvider } from "../context/AuthContext";
+import ProtectedRoute from "../components/ProtectedRoute";
+import Navbar from "../components/Navbar";
 import OfflineBanner from "./components/OfflineBanner";
+import InstallButton from "./components/InstallButton";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Stations from "./pages/Stations";
@@ -22,6 +23,7 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <OfflineBanner />
+        <InstallButton />
         <Navbar />
         <Routes>
           <Route path="/login" element={<Login />} />
