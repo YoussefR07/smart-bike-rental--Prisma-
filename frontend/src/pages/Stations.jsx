@@ -49,6 +49,24 @@ return () => ctrl.abort();
 }, [load]);
 
 const [favorites, setFavorites] = useState(() => new Set());
+const [here, setHere] = useState(null);
+const [locating, setLocating] = useState("");
+
+const locate = () => {
+setLocating("Finding you...");
+if (!navigator.geolocation) return setLocating("Location is not available.");
+navigator.geolocation.getCurrentPosition(
+({ coords }) => { setHere([coords.latitude, coords.longitude]); setLocating(""); },
+() => setLocating("Allow location access to sort by distance.")
+);
+};
+
+const metresTo = useCallback((s) => {
+if (!here || !s.position) return null;
+const rad = Math.PI / 180;
+return Math.round(6371000 * rad * Math.hypot(
+(s.position[1] - here[1]) * Math.cos(here[0] * rad), s.position[0] - here[0]));
+}, [here]);
 
 // favorites are optional: if the endpoint fails, stations still work
 useEffect(() => {
@@ -78,8 +96,11 @@ const q = query.trim().toLowerCase();
 const list = q
 ? stations.filter((s) => `${s.name} ${s.address}`.toLowerCase().includes(q))
 : stations;
-return [...list].sort((a, b) => favorites.has(b.id) - favorites.has(a.id));
-}, [stations, query, favorites]);
+// nearest first once we know where you are, otherwise favorites first
+return [...list].sort((a, b) => here
+? metresTo(a) - metresTo(b)
+: favorites.has(b.id) - favorites.has(a.id));
+}, [stations, query, favorites, here, metresTo]);
 
 const pins = visible.filter((s) => s.position);
 const totalFree = stations.reduce((sum, s) => sum + (s.free ?? 0), 0);
@@ -105,6 +126,10 @@ value={query}
 onChange={(e) => setQuery(e.target.value)}
 aria-label="Search station"
 />
+<div className="browse-toolbar">
+<button className="btn-ghost small" onClick={locate}>Nearest to me</button>
+<span className="muted">{locating}</span>
+</div>
 
 {status === "loading" && (
 <div className="browse-list">
@@ -156,6 +181,7 @@ aria-pressed={favorites.has(s.id)} aria-label={`Favorite ${s.name}`}>
 </button>
 </div>
 {s.address && <p>{s.address}</p>}
+{metresTo(s) !== null && <p>{metresTo(s) < 1000 ? `${metresTo(s)} m away` : `${(metresTo(s) / 1000).toFixed(1)} km away`}</p>}
 {s.free !== null && (
 <>
 <span className={`badge ${s.free > 0 ? "ok" : "warn"}`}>

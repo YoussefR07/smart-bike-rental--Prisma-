@@ -12,6 +12,7 @@ export default function AdminBikes() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [draft, setDraft] = useState(null);
   const [statusFilter, setStatusFilter] = useState("all");
   const { confirm, toast } = useUi();
 
@@ -50,6 +51,22 @@ export default function AdminBikes() {
       await loadData();
     } catch (err) {
       setError(err.response?.data?.error || "Could not add bike.");
+    }
+  }
+
+  async function saveBike(e) {
+    e.preventDefault();
+    setError("");
+    try {
+      await api.patch(`/bikes/${draft.bike_id}`, {
+        bike_code: draft.bike_code.trim(),
+        current_station_id: Number(draft.current_station_id) || null,
+      });
+      setDraft(null);
+      toast("Bike updated.");
+      await loadData();
+    } catch (err) {
+      setError(err.response?.data?.error || "Could not update bike.");
     }
   }
 
@@ -94,13 +111,33 @@ export default function AdminBikes() {
 
       {error && <p role="alert" className="admin-error">{error}</p>}
 
+      {draft && (
+        <section className="admin-section">
+          <h2>Edit bike</h2>
+          <form className="admin-form" onSubmit={saveBike}>
+            <input aria-label="Bike code" value={draft.bike_code} maxLength={4} required
+              onChange={(e) => setDraft({ ...draft, bike_code: e.target.value })} />
+            <select aria-label="Station" value={draft.current_station_id ?? ""}
+              onChange={(e) => setDraft({ ...draft, current_station_id: e.target.value })}>
+              <option value="">No station</option>
+              {stations.filter((s) => s.is_active).map((s) => (
+                <option key={s.station_id} value={s.station_id}>{s.name}</option>
+              ))}
+            </select>
+            <button type="submit">Save changes</button>
+            <button type="button" className="btn-ghost" onClick={() => setDraft(null)}>Cancel</button>
+          </form>
+        </section>
+      )}
+
       <section className="admin-section">
         <h2>Add a Bike</h2>
         <form onSubmit={addBike} className="admin-form">
           <input
             value={bikeCode}
             onChange={(e) => setBikeCode(e.target.value)}
-            placeholder="Bike code (max 4 characters)"
+            placeholder="Bike code (4 characters)"
+            minLength={4}
             maxLength={4}
             required
           />
@@ -180,6 +217,11 @@ export default function AdminBikes() {
                       </select>
                     </td>
                     <td>
+                      {bike.status !== "in_use" && (
+                        <button className="btn-ghost small" onClick={() => { setDraft(bike); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+                          Edit
+                        </button>
+                      )}{" "}
                       {bike.status !== "in_use" && bike.status !== "retired" && (
                         <button className="ride-btn end" onClick={() => deleteBike(bike)}>
                           Delete

@@ -110,4 +110,33 @@ async function removeStation(stationId) {
   }
 }
 
-module.exports = { removeStation, listWithOccupancy, createStation , listFavorites, addFavorite, removeFavorite };
+async function updateStation(stationId, body = {}) {
+  const id = parseId(stationId);
+  const found = await pool.query('SELECT * FROM stations WHERE station_id = $1', [id]);
+  if (!found.rows[0]) throw new HttpError(404, 'Station not found');
+
+  const next = { ...found.rows[0], ...body };
+  const name = String(next.name ?? '').trim();
+  const lat = Number(next.latitude), lng = Number(next.longitude);
+  const capacity = Number(next.dock_capacity);
+  if (!name) throw new HttpError(400, 'name is required');
+  if (!(Math.abs(lat) <= 90) || !(Math.abs(lng) <= 180))
+    throw new HttpError(400, 'Invalid location');
+  if (!Number.isInteger(capacity) || capacity <= 0)
+    throw new HttpError(400, 'dock_capacity must be a positive integer');
+
+  const max = Math.min(Number(next.max_bikes_threshold), capacity);
+  try {
+    await pool.query(
+      `UPDATE stations SET name = $2, latitude = $3, longitude = $4, dock_capacity = $5,
+              max_bikes_threshold = $6, min_bikes_threshold = LEAST(min_bikes_threshold, $6),
+              is_active = $7
+        WHERE station_id = $1`,
+      [id, name, lat, lng, capacity, max, Boolean(next.is_active)]);
+  } catch (err) {
+    if (err.code === '23505') throw new HttpError(409, 'A station with this name already exists');
+    throw err;
+  }
+}
+
+module.exports = { updateStation, removeStation, listWithOccupancy, createStation , listFavorites, addFavorite, removeFavorite };

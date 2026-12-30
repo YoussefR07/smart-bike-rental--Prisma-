@@ -7,7 +7,7 @@ export default function UiProvider({ children }) {
   const dialog = useRef(null);
 
   const confirm = useCallback(
-    (text) => new Promise((resolve) => setQuestion({ text, resolve })), []);
+    (text, action = "Delete") => new Promise((resolve) => setQuestion({ text, action, resolve })), []);
   const value = useMemo(() => ({ confirm, toast: setMessage }), [confirm]);
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function UiProvider({ children }) {
           <p>{question.text}</p>
           <div className="ride-actions">
             <button className="btn-ghost" onClick={() => answer(false)}>Cancel</button>
-            <button className="ride-btn end" onClick={() => answer(true)}>Delete</button>
+            <button className="ride-btn end" onClick={() => answer(true)}>{question.action}</button>
           </div>
         </dialog>
       )}

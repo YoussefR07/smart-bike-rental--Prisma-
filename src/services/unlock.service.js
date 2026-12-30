@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const { getPricing } = require('./billing.service');
 const pool = require('../config/db'); // Check the exact path to your DB connection file
 
 const unlockBike = async (bikeId, userId, pricingPlanId, code) => {
@@ -26,6 +27,11 @@ const unlockBike = async (bikeId, userId, pricingPlanId, code) => {
 
     const startStationId = bikeResult.rows[0].current_station_id;
 
+    const account = await client.query('SELECT status FROM users WHERE user_id = $1', [userId]);
+    if (account.rows[0]?.status === 'suspended') throw new Error('Account suspended');
+
+    const { price_per_km } = await getPricing(client);
+
     // 2. Update the bike to unlocked
    await client.query("UPDATE bikes SET status = 'in_use', lock_state = 'UNLOCKED', current_station_id = NULL WHERE bike_id = $1", [bikeId]);
 
@@ -38,7 +44,7 @@ const unlockBike = async (bikeId, userId, pricingPlanId, code) => {
         bike_id, user_id, pricing_plan_id, unit_price_applied, 
         start_station_id, unlock_method, status, client_ride_uuid, start_time
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW()) RETURNING *`,
-      [bikeId, userId, pricingPlanId, 5.00, startStationId, 'qr', 'active', clientRideUuid] 
+      [bikeId, userId, pricingPlanId, price_per_km, startStationId, 'qr', 'active', clientRideUuid] 
     );
 
     await client.query('COMMIT'); // SAVE CHANGES

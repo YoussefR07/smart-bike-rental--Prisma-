@@ -22,6 +22,9 @@ const handleUnlock = async (req, res) => {
     if (error.message === 'Invalid bike code') {
       return res.status(400).json({ error: error.message });
     }
+    if (error.message === 'Account suspended') {
+      return res.status(403).json({ error: error.message });
+    }
     if (error.message === 'Bike not found') {
       return res.status(404).json({ error: error.message });
     }

@@ -212,3 +212,22 @@ button.badge { cursor: pointer; }
 .admin-table .ride-btn { padding: .4rem .75rem; font-size: .8rem; }
 .admin-chart { margin-top: 1rem; }
 .admin-chart h2 { margin-top: 0; }
+
+/* admin tabs, bell, map picker */
+.nav-logout, .bell { margin-left: auto; }
+.bell { position: relative; display: flex; padding: .4rem; color: var(--color-ink); }
+.bell span { position: absolute; top: -2px; right: -4px; min-width: 18px; border-radius: 99px; background: var(--color-red); color: #fff; font-size: .7rem; font-weight: 700; text-align: center; }
+.admin-tabs { display: flex; gap: .3rem; overflow-x: auto; padding: .6rem 1rem 0; max-width: 1040px; margin: 0 auto; }
+.admin-tabs a { white-space: nowrap; text-decoration: none; color: #555; font-size: .85rem; font-weight: 600; padding: .35rem .8rem; border-radius: 99px; border: 1px solid var(--color-line); background: #fff; }
+.admin-tabs a.active { background: var(--color-ink); border-color: var(--color-ink); color: #fff; }
+.picker { height: 260px; }
+.picker .leaflet-container { cursor: crosshair; }
+.admin-form { margin-top: .6rem; }
+.admin-form label input { display: block; width: 100%; margin-top: .3rem; }
+.admin-form button.btn-ghost { background: transparent; color: var(--color-ink); border-color: var(--color-line); }
+.admin-table .small, .btn-ghost.small, .btn-gold.small { padding: .35rem .7rem; font-size: .8rem; }
+.rep-item.unread { border-left: 4px solid var(--color-gold); }
+@media (max-width: 760px) { .nav-links a { font-size: .62rem; padding: .35rem .3rem; } }
+.form select { display: block; width: 100%; margin: .3rem 0 .9rem; }
+.admin-page .admin-table th, .admin-page .admin-table td { padding: .6rem .4rem; }
+.admin-table td:nth-child(3), .admin-table td:nth-child(4) { white-space: normal; }

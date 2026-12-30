@@ -1,6 +1,7 @@
 
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
+const { getPricing, notify, charge } = require('./billing.service');
 const { calculateSustainability } = require('../utils/sustainability');
 
 // Get ride history for a specific user
@@ -13,6 +14,9 @@ async function getRideHistory(userId) {
             r.distance_m,
             r.status,
             b.bike_code,
+            r.total_cost::float,
+            EXISTS (SELECT 1 FROM payments p WHERE p.ride_id = r.ride_id
+                    AND p.status IN ('succeeded', 'settled')) AS paid,
             start_station.name AS start_station,
             end_station.name AS end_station
         FROM rides r
@@ -32,7 +36,8 @@ async function getRideHistory(userId) {
 }
 
 // End an active ride
-async function endRide(rideId, userId, endStationId) {
+// userId null = an admin ending someone's ride
+async function endRide(rideId, userId, endStationId, reportedM) {
     const client = await pool.connect();
     let transactionStarted = false;
 
@@ -45,13 +50,17 @@ async function endRide(rideId, userId, endStationId) {
             `SELECT
                 r.ride_id,
                 r.bike_id,
+                r.user_id,
                 r.status,
+                r.unit_price_applied,
+                r.start_station_id,
+                EXTRACT(EPOCH FROM (NOW() - r.start_time)) AS seconds,
                 b.status AS bike_status,
                 b.lock_state
              FROM rides r
              JOIN bikes b ON r.bike_id = b.bike_id
              WHERE r.ride_id = $1
-               AND r.user_id = $2
+               AND ($2::int IS NULL OR r.user_id = $2)
              FOR UPDATE OF r, b`,
             [rideId, userId]
         );
@@ -70,14 +79,18 @@ async function endRide(rideId, userId, endStationId) {
     throw new HttpError(409, 'Bike is not in a valid rental state');
 }
 
+        endStationId = endStationId || ride.start_station_id;
+
         // Lock and validate the ending station
         const stationResult = await client.query(
-            `SELECT station_id, dock_capacity
+            `SELECT station_id, name, dock_capacity, latitude, longitude,
+                    (SELECT latitude FROM stations WHERE station_id = $2) AS from_lat,
+                    (SELECT longitude FROM stations WHERE station_id = $2) AS from_lng
              FROM stations
              WHERE station_id = $1
                AND is_active = TRUE
              FOR UPDATE`,
-            [endStationId]
+            [endStationId, ride.start_station_id]
         );
 
         if (stationResult.rows.length === 0) {
@@ -100,8 +113,18 @@ async function endRide(rideId, userId, endStationId) {
             throw new HttpError(409, 'Ending station is full');
         }
 
-        // Project assumption: every completed ride is 6 km
-        const distanceM = 6000;
+        // Distance: the phone's GPS path, never less than station to station,
+        // and capped at a plausible cycling speed (8 m/s)
+        const rad = Math.PI / 180;
+        const straightM = Math.hypot(
+            (station.longitude - station.from_lng) * rad * Math.cos(station.latitude * rad),
+            (station.latitude - station.from_lat) * rad
+        ) * 6371000;
+        const gpsM = Math.min(Math.max(Number(reportedM) || 0, 0), ride.seconds * 8);
+        const distanceM = Math.round(Math.max(straightM, gpsM));
+
+        const { base_fare } = await getPricing(client);
+        const cost = Number((base_fare + (distanceM / 1000) * Number(ride.unit_price_applied)).toFixed(2));
 
         const sustainability = calculateSustainability(distanceM);
 
@@ -113,7 +136,8 @@ async function endRide(rideId, userId, endStationId) {
                  distance_m = $2,
                  co2_saved_g = $3,
                  calories_burned = $4,
-                 status = 'completed'
+                 status = 'completed',
+                 total_cost = $6
              WHERE ride_id = $5
              RETURNING *`,
             [
@@ -121,7 +145,8 @@ async function endRide(rideId, userId, endStationId) {
                 distanceM,
                 sustainability.co2_saved_g,
                 sustainability.calories_burned,
-                rideId
+                rideId,
+                cost
             ]
         );
 
@@ -135,10 +160,15 @@ async function endRide(rideId, userId, endStationId) {
             [endStationId, ride.bike_id]
         );
 
+        const paid = await charge(rideId, ride.user_id, cost, client);
+        await notify(ride.user_id,
+            `Ride ended at ${station.name}. Cost: ${cost.toFixed(2)} EGP${paid ? ' (paid)' : ' (unpaid)'}.`,
+            client);
+
         await client.query('COMMIT');
         transactionStarted = false;
 
-        return updateRide.rows[0];
+        return { ...updateRide.rows[0], paid };
 
     } catch (error) {
         if (transactionStarted) {

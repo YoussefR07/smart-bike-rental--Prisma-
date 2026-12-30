@@ -23,5 +23,7 @@ if (reportsRoutes.adminRouter) {
 router.use('/rentals', rentalsRoutes);
 router.use('/stations', stationsRoutes);
 router.use('/users', usersRoutes);
+router.use('/admin', require('./admin.routes'));
+router.use('/', require('./account.routes'));
 
 module.exports = router;

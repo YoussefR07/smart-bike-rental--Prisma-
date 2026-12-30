@@ -99,6 +99,11 @@ export default function Ride() {
   const [bikePosition, setBikePosition] = useState(null);
   const [myPosition, setMyPosition] = useState(null);
   const [trail, setTrail] = useState([]);
+  const [baseFare, setBaseFare] = useState(0);
+
+  useEffect(() => {
+    api.get("/pricing").then((res) => setBaseFare(res.data.base_fare)).catch(() => {});
+  }, []);
   const [stations, setStations] = useState([]);
   const [stationId, setStationId] = useState("");
   const [summary, setSummary] = useState(() => readStored(SUMMARY_KEY));
@@ -161,6 +166,10 @@ export default function Ride() {
     [destination?.station_id]); // eslint-disable-line react-hooks/exhaustive-deps
   const metres = position && target ? Math.round(distance(position, target)) : null;
 
+  const travelled = Math.round(trail.reduce((sum, p, i) => (i ? sum + distance(trail[i - 1], p) : 0), 0));
+  const rate = Number(ride?.unit_price_applied || 0);
+  const estimate = baseFare + (travelled / 1000) * rate;
+
   async function handleEnd() {
     if (!stationId) {
       setError("Please choose a station first.");
@@ -171,6 +180,7 @@ export default function Ride() {
     try {
       const res = await api.post(`/rentals/${rideId}/end`, {
         end_station_id: Number(stationId),
+        distance_m: travelled,
       });
       const data = res.data?.data ?? res.data;
       clearStored(RIDE_KEY);
@@ -191,6 +201,7 @@ export default function Ride() {
       [`${(Number(summary.distance_m || 0) / 1000).toFixed(1)} km`, "distance"],
       [`${Number(summary.co2_saved_g || 0).toFixed(0)} g`, "CO2 saved"],
       [`${Number(summary.calories_burned || 0).toFixed(0)}`, "kcal burned"],
+      [`${Number(summary.total_cost || 0).toFixed(2)} EGP`, summary.paid ? "paid" : "unpaid"],
     ];
     return (
       <main className="ride-page">
@@ -233,6 +244,7 @@ export default function Ride() {
       <div className="timer-card">
         <p>Your ride is live</p>
         <Timer since={saved.startedAt} />
+        <p>{(travelled / 1000).toFixed(2)} km, about {estimate.toFixed(2)} EGP</p>
       </div>
       {error && <p role="alert" className="ride-error">{error}</p>}
 

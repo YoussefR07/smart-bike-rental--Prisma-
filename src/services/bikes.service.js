@@ -73,4 +73,21 @@ async function removeBike(bikeId) {
     : new HttpError(404, 'Bike not found');
 }
 
-module.exports = { removeBike, listBikes, createBike ,updateStatus, getLockStatus };
+async function updateBike(bikeId, { bike_code, current_station_id }) {
+  if (!/^[A-Za-z0-9]{4}$/.test(bike_code ?? ''))
+    throw new HttpError(400, 'Bike code must be exactly 4 letters or numbers');
+  try {
+    const { rows } = await pool.query(
+      `UPDATE bikes SET bike_code = $2, qr_code = $3, current_station_id = $4
+        WHERE bike_id = $1 AND status <> 'in_use' RETURNING *`,
+      [Number(bikeId) || 0, bike_code, `QR-GIU-${bike_code}`, Number(current_station_id) || null]);
+    if (!rows[0]) throw new HttpError(409, 'Bike not found or currently in use');
+    return rows[0];
+  } catch (err) {
+    if (err.code === '23505') throw new HttpError(409, 'A bike with this code already exists');
+    if (err.code === '23503') throw new HttpError(400, 'Station does not exist');
+    throw err;
+  }
+}
+
+module.exports = { updateBike, removeBike, listBikes, createBike ,updateStatus, getLockStatus };

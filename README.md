@@ -48,6 +48,8 @@ Scripts are in the schema/ folder. For a fresh empty database run 01 through 04 
 04_m3_alterations.sql - Milestone 3 lock/location, sustainability and phone fields; run once per rebuilt database
 
 06_favorite_stations.sql - favorite stations table (safe to re-run; needed for the ★ button)
+
+07_pricing_and_costs.sql - per-km pricing and ride cost (safe to re-run; required by the API)
 ## Backend
 
 ### Setup and Run
