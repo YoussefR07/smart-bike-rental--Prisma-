@@ -9,6 +9,8 @@ const router = express.Router();
 router.patch('/:id/status', authenticate, authorize('admin'), ctrl.updateStatus);
 router.get('/:id/lock-status', deviceAuth, ctrl.lockStatus);
 
+router.delete('/:id', authenticate, authorize('admin'), ctrl.removeBike);
+
 // Other bike routes
 router.get('/', authenticate, ctrl.getBikes);
 router.post('/', authenticate, authorize('admin'), ctrl.createBike);

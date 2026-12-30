@@ -25,7 +25,7 @@ async function lockStatus(req, res, next) {
 
 async function getBikes(req, res) {
   try {
-    const bikes = await bikesService.listBikes(req.query);
+    const bikes = await bikesService.listBikes(req.query, { includeRetired: req.user.role === 'admin' });
     res.json(bikes);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -56,4 +56,10 @@ async function createBike(req, res) {
   }
 }
 
-module.exports = { updateStatus, lockStatus, getBikes, createBike };
+async function removeBike(req, res, next) {
+  try {
+    res.json(await bikesService.removeBike(req.params.id));
+  } catch (err) { next(err); }
+}
+
+module.exports = { removeBike, updateStatus, lockStatus, getBikes, createBike };

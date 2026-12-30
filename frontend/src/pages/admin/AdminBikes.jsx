@@ -64,6 +64,22 @@ export default function AdminBikes() {
     }
   }
 
+  async function deleteBike(bike) {
+    if (!window.confirm(`Delete bike ${bike.bike_code}?`)) return;
+    setError("");
+    setMessage("");
+
+    try {
+      const res = await api.delete(`/bikes/${bike.bike_id}`);
+      setMessage(res.data.deleted
+        ? "Bike deleted."
+        : "Bike has history, so it was retired and hidden from riders.");
+      await loadData();
+    } catch (err) {
+      setError(err.response?.data?.error || "Could not delete bike.");
+    }
+  }
+
   return (
     <main className="admin-page">
       <h1>Manage Bikes</h1>
@@ -118,6 +134,7 @@ export default function AdminBikes() {
                   <th>Station</th>
                   <th>Lock</th>
                   <th>Update status</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -141,6 +158,13 @@ export default function AdminBikes() {
                           <option key={s} value={s}>{s}</option>
                         ))}
                       </select>
+                    </td>
+                    <td>
+                      {bike.status !== "in_use" && bike.status !== "retired" && (
+                        <button className="ride-btn end" onClick={() => deleteBike(bike)}>
+                          Delete
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

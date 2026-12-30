@@ -25,13 +25,14 @@ async function getLockStatus(bikeId) {
 }
 
 
-async function listBikes({ status, station_id }) {
+async function listBikes({ status, station_id }, { includeRetired = false } = {}) {
   const { rows } = await pool.query(
     `SELECT * FROM bikes
      WHERE ($1::text IS NULL OR status = $1)
        AND ($2::int  IS NULL OR current_station_id = $2)
+       AND ($3 OR status <> 'retired')
      ORDER BY bike_id`,
-    [status || null, station_id || null]
+    [status || null, station_id || null, includeRetired]
   );
   return rows;
 }
@@ -47,4 +48,29 @@ async function createBike({ bike_code, current_station_id }) {
   return rows[0];
 }
 
-module.exports = { listBikes, createBike ,updateStatus, getLockStatus };
+// DELETE: erase an unused bike, retire one that has history
+async function removeBike(bikeId) {
+  const id = Number(bikeId);
+  if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'Invalid bike id');
+
+  try {
+    const { rowCount } = await pool.query(
+      "DELETE FROM bikes WHERE bike_id = $1 AND status <> 'in_use'", [id]);
+    if (rowCount) return { deleted: true };
+  } catch (err) {
+    // 23503 / 23001: rides, reports or admin actions still point at it
+    if (err.code !== '23503' && err.code !== '23001') throw err;
+  }
+
+  const { rowCount } = await pool.query(
+    `UPDATE bikes SET status = 'retired', current_station_id = NULL
+      WHERE bike_id = $1 AND status <> 'in_use'`, [id]);
+  if (rowCount) return { deleted: false };
+
+  const found = await pool.query('SELECT 1 FROM bikes WHERE bike_id = $1', [id]);
+  throw found.rowCount
+    ? new HttpError(409, 'Bike is in use')
+    : new HttpError(404, 'Bike not found');
+}
+
+module.exports = { removeBike, listBikes, createBike ,updateStatus, getLockStatus };

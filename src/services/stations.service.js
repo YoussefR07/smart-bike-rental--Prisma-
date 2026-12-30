@@ -91,9 +91,12 @@ async function removeStation(stationId) {
   const id = parseId(stationId);
 
   const bikes = await pool.query(
-    'SELECT COUNT(*)::int AS n FROM bikes WHERE current_station_id = $1', [id]);
+    'SELECT COUNT(*)::int AS n FROM bikes WHERE current_station_id = $1 AND status <> \'retired\'', [id]);
   if (bikes.rows[0].n > 0)
     throw new HttpError(409, 'This station still has bikes. Move or retire them first.');
+
+  await pool.query(
+    "UPDATE bikes SET current_station_id = NULL WHERE current_station_id = $1 AND status = 'retired'", [id]);
 
   try {
     const { rowCount } = await pool.query('DELETE FROM stations WHERE station_id = $1', [id]);
