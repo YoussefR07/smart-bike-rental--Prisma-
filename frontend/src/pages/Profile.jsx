@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import api from "../api/client";
-import "./HistoryProfile.css";
 
 export default function Profile() {
   const [profile, setProfile] = useState(null);
@@ -56,8 +55,13 @@ export default function Profile() {
 
   return (
     <div className="page">
-      <h1>My Profile</h1>
-      <p className="muted">{profile.email}</p>
+      <div className="page-head card-top profile-head" style={{ justifyContent: "flex-start" }}>
+        <div className="avatar" aria-hidden="true">{(profile.full_name || "?").charAt(0).toUpperCase()}</div>
+        <div>
+          <h1>{profile.full_name}</h1>
+          <p>{profile.email}</p>
+        </div>
+      </div>
 
       <form className="card form" onSubmit={handleSave}>
         <label>

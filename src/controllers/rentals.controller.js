@@ -42,7 +42,8 @@ async function endRide(req, res, next) {
         const ride = await rentalsService.endRide(
             rideId,
             userId,
-            endStationId
+            endStationId,
+            req.body.distance_m
         );
 
         res.status(200).json({

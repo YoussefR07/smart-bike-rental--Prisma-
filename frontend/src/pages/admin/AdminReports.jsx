@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import api from "../../api/client";
-import "../report.css";
+import { useUi } from "../../context/ui";
 
 const toList = (body) =>
   Array.isArray(body) ? body : body?.data ?? body?.reports ?? [];
@@ -44,6 +44,18 @@ export default function AdminReports() {
     load(ctrl.signal);
     return () => ctrl.abort();
   }, [load]);
+
+  const { toast } = useUi();
+
+  async function setStatus(id, status) {
+    try {
+      await api.patch(`/reports/${id}`, { status });
+      toast("Report updated. The rider was notified.");
+      await load();
+    } catch {
+      toast("Could not update the report.");
+    }
+  }
 
   const statuses = useMemo(
     () => [...new Set(reports.map((r) => r.status))],
@@ -103,6 +115,13 @@ export default function AdminReports() {
                 </span>
               </header>
               <p>{r.description}</p>
+              <p>
+                <select aria-label={`Status of report ${r.id}`} value={r.status} onChange={(e) => setStatus(r.id, e.target.value)}>
+                  {["open", "assigned", "in_progress", "resolved", "rejected"].map((s) => (
+                    <option key={s} value={s}>{label(s)}</option>
+                  ))}
+                </select>
+              </p>
               <p className="rep-meta">
                 {r.type} · {r.category}
               </p>

@@ -28,7 +28,7 @@ export default function InstallButton() {
   if (!installPrompt) return null;
 
   return (
-    <button onClick={handleInstall}>
+    <button className="btn install" onClick={handleInstall}>
       Install App
     </button>
   );

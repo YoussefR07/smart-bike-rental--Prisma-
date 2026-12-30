@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import "./Auth.css";
+import BikeIcon from "../components/BikeIcon";
 
 const homeFor = (user) => (user?.role === "admin" ? "/admin/stats" : "/stations");
 
@@ -57,7 +57,7 @@ export default function Login() {
   return (
     <div className="auth-page">
       <form className="auth-card" onSubmit={onSubmit} noValidate>
-        <div className="auth-logo">SB</div>
+        <div className="auth-logo"><BikeIcon size={34} /></div>
         <h1>Sign in</h1>
 
         {location.state?.registered && (

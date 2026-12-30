@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../api/client";
-import "./HistoryProfile.css";
+import { useUi } from "../context/ui";
 
 function formatDate(value) {
   if (!value) return "-";
@@ -16,6 +16,18 @@ export default function History() {
   const [rides, setRides] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const { toast } = useUi();
+
+  async function pay(rideId) {
+    try {
+      await api.post(`/rides/${rideId}/pay`);
+      setRides((list) => list.map((r) => (r.ride_id === rideId ? { ...r, paid: true } : r)));
+      toast("Payment successful.");
+    } catch (err) {
+      toast(err.response?.data?.error || "Payment failed.");
+    }
+  }
 
   useEffect(() => {
     async function load() {
@@ -65,6 +77,14 @@ export default function History() {
             <div className="muted">
               {formatDate(ride.start_time)} · {formatKm(ride.distance_m)}
             </div>
+            {ride.total_cost != null && (
+              <div className="card-top">
+                <strong>{ride.total_cost.toFixed(2)} EGP</strong>
+                {ride.paid
+                  ? <span className="badge ok">Paid</span>
+                  : <button className="btn-gold small" onClick={() => pay(ride.ride_id)}>Pay now</button>}
+              </div>
+            )}
           </li>
         ))}
       </ul>

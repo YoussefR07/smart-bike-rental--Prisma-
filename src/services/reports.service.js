@@ -1,5 +1,6 @@
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
+const { notify } = require('./billing.service');
 
 async function createReport(reporterId, body = {}) {
     const { bike_id, ride_id, report_type, category, description, photo_url } = body;
@@ -62,13 +63,23 @@ async function getAdminStats() {
             (SELECT COUNT(*) FROM stations) AS total_stations,
             (SELECT COUNT(*) FROM bikes)    AS total_bikes,
             (SELECT COUNT(*) FROM rides)    AS total_rides,
-            (SELECT COALESCE(SUM(amount), 0) FROM payments) AS total_payments,
+            (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status IN ('succeeded', 'settled')) AS total_payments,
             (SELECT COUNT(*) FROM bike_reports) AS total_reports,
             (SELECT COUNT(*) FROM bike_reports WHERE status = 'open') AS open_reports`
     );
 
+    // last 14 days, including days with no rides
+    const daily = await pool.query(
+        `SELECT to_char(d, 'DD Mon') AS day, COUNT(r.ride_id)::int AS rides
+         FROM generate_series(CURRENT_DATE - 13, CURRENT_DATE, INTERVAL '1 day') AS d
+         LEFT JOIN rides r ON r.start_time::date = d::date
+         GROUP BY d
+         ORDER BY d`
+    );
+
     const r = rows[0];
     return {
+        rides_by_day: daily.rows,
         total_users: Number(r.total_users),
         total_stations: Number(r.total_stations),
         total_bikes: Number(r.total_bikes),
@@ -79,4 +90,23 @@ async function getAdminStats() {
     };
 }
 
-module.exports = { createReport, listReports, getAdminStats };
+async function updateReport(adminId, reportId, status) {
+    if (!['open', 'assigned', 'in_progress', 'resolved', 'rejected'].includes(status)) {
+        throw new HttpError(400, 'Invalid status');
+    }
+    const { rows } = await pool.query(
+        `UPDATE bike_reports
+         SET status = $2::varchar, reviewed_by = $3, assigned_to = $3,
+             resolved_at = CASE WHEN $2::varchar IN ('resolved', 'rejected')
+                                THEN GREATEST(NOW()::timestamp, created_at) END
+         WHERE bike_report_id = $1
+         RETURNING *`,
+        [reportId, status, adminId]
+    );
+    if (!rows[0]) throw new HttpError(404, 'Report not found');
+    await notify(rows[0].reporter_id,
+        `Your report #${reportId} is now ${status.replace('_', ' ')}.`);
+    return rows[0];
+}
+
+module.exports = { updateReport, createReport, listReports, getAdminStats };

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../api/client";
-import "./Browse.css";
 
 const toList = (body) =>
 Array.isArray(body) ? body : body?.data ?? body?.bikes ?? [];
@@ -59,7 +58,10 @@ bikes.filter(
 
 return (
 <main className="browse">
+<div className="page-head">
 <h1>Bikes</h1>
+<p>{status === "ok" ? `${visible.length} shown` : "Loading..."}</p>
+</div>
 
 <div className="browse-toolbar">
 <label>
@@ -77,7 +79,9 @@ Station filter ✕
 )}
 </div>
 
-{status === "loading" && <div className="browse-msg">Loading bikes...</div>}
+{status === "loading" && <div className="browse-list">
+<div className="skeleton" /><div className="skeleton" /><div className="skeleton" />
+</div>}
 
 {status === "error" && (
 <div className="browse-msg error" role="alert">
@@ -103,9 +107,11 @@ Station filter ✕
 </span>
 </div>
 {b.status === "available" && (
+<div className="card-actions">
 <Link className="btn-gold" to={`/unlock/${b.id}`}>
 Unlock
 </Link>
+</div>
 )}
 </li>
 ))}

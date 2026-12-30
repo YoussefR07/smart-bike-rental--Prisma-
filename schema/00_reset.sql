@@ -17,6 +17,8 @@ $$;
 
 -- Reverse dependency order. No CASCADE: unexpected external dependencies
 -- cause an error and roll back the whole reset instead of being deleted.
+DROP TABLE IF EXISTS public.favorite_stations;
+DROP TABLE IF EXISTS public.pricing_settings;
 DROP TABLE IF EXISTS public.payments;
 DROP TABLE IF EXISTS public.bike_reports;
 DROP TABLE IF EXISTS public.bike_admin_actions;

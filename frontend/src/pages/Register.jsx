@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
-import "./Auth.css";
+import BikeIcon from "../components/BikeIcon";
 
 export default function Register() {
   const { user, login } = useAuth();
@@ -64,7 +64,7 @@ export default function Register() {
   return (
     <div className="auth-page">
       <form className="auth-card" onSubmit={onSubmit} noValidate>
-        <div className="auth-logo">SB</div>
+        <div className="auth-logo"><BikeIcon size={34} /></div>
         <h1>Create account</h1>
 
         {error && <div className="auth-error" role="alert">{error}</div>}

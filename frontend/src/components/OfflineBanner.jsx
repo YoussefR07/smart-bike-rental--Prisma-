@@ -19,15 +19,7 @@ export default function OfflineBanner() {
   if (isOnline) return null;
 
   return (
-    <div
-      style={{
-        backgroundColor: "#b45309",
-        color: "white",
-        padding: "10px",
-        textAlign: "center",
-        fontWeight: "bold",
-      }}
-    >
+    <div className="offline" role="status">
       You are currently offline. Some features may not work.
     </div>
   );
