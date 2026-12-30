@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../api/client";
-import "./report.css";
 
 const MIN_LEN = 10;
 const MAX_LEN = 500;

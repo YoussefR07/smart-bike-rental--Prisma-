@@ -10,6 +10,7 @@
 -- ============================================================
 
 -- Re-runnable: drop in REVERSE dependency order.
+DROP TABLE IF EXISTS favorite_stations   CASCADE;
 DROP TABLE IF EXISTS payments            CASCADE;
 DROP TABLE IF EXISTS bike_reports        CASCADE;
 DROP TABLE IF EXISTS bike_admin_actions  CASCADE;

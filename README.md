@@ -46,6 +46,8 @@ Scripts are in the schema/ folder. For a fresh empty database run 01 through 04 
 02_constraints_indexes.sql - indexes, including the partial unique indexes (one active ride per rider and per bike, one default payment method per user)
 03_seed_data.sql - sample rows for every table, plus commented-out statements that must be rejected by the constraints
 04_m3_alterations.sql - Milestone 3 lock/location, sustainability and phone fields; run once per rebuilt database
+
+06_favorite_stations.sql - favorite stations table (safe to re-run; needed for the ★ button)
 ## Backend
 
 ### Setup and Run

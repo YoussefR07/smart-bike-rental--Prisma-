@@ -47,18 +47,40 @@ function errorText(err, fallback) {
   return d?.message || d?.error || fallback;
 }
 
+function clock(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+}
+
+// its own component so only the clock re-renders every second
+function Timer({ since }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return <p className="ride-timer">{clock(now - since)}</p>;
+}
+
 export default function Ride() {
   const { state } = useLocation();
 
   // new ride from Unlock -> save it. Reload -> read it back.
   const [saved] = useState(() => {
     if (state?.ride) {
-      const value = { ride: state.ride, bikeId: state.bikeId };
+      // keep the first start time so a reload doesn't reset the timer
+      const old = readStored(RIDE_KEY);
+      const id = (r) => r?.ride_id ?? r?.id;
+      const startedAt = id(old?.ride) === id(state.ride) && old?.startedAt ? old.startedAt : Date.now();
+      const value = { ride: state.ride, bikeId: state.bikeId, startedAt };
       clearStored(SUMMARY_KEY);
       writeStored(RIDE_KEY, value);
       return value;
     }
-    return readStored(RIDE_KEY);
+    const stored = readStored(RIDE_KEY);
+    return stored && { startedAt: Date.now(), ...stored };
   });
 
   const ride = saved?.ride;
@@ -128,77 +150,87 @@ export default function Ride() {
 
   // summary after ending
   if (summary) {
+    const ms = new Date(summary.end_time) - new Date(summary.start_time);
+    const stats = [
+      [clock(ms || 0), "duration"],
+      [`${(Number(summary.distance_m || 0) / 1000).toFixed(1)} km`, "distance"],
+      [`${Number(summary.co2_saved_g || 0).toFixed(0)} g`, "CO2 saved"],
+      [`${Number(summary.calories_burned || 0).toFixed(0)}`, "kcal burned"],
+    ];
     return (
-      <div style={{ padding: 16, maxWidth: 420, margin: "0 auto" }}>
-        <h2>Ride summary</h2>
-        <dl>
-          {Object.entries(summary)
-            .filter(([, v]) => v !== null && typeof v !== "object")
-            .map(([k, v]) => (
-              <div key={k}>
-                <dt style={{ fontWeight: 600 }}>{k.replace(/_/g, " ")}</dt>
-                <dd style={{ margin: "0 0 8px" }}>{String(v)}</dd>
-              </div>
-            ))}
-        </dl>
-        <Link to="/history">View ride history</Link>
-      </div>
+      <main className="ride-page">
+        <div className="hero">
+          <h1>Nice ride! 🎉</h1>
+          <p>Your bike is locked and returned.</p>
+        </div>
+        <div className="ride-stats">
+          {stats.map(([value, label]) => (
+            <div className="ride-stat" key={label}>
+              <strong>{value}</strong>
+              <span>{label}</span>
+            </div>
+          ))}
+        </div>
+        <div className="ride-actions">
+          <Link className="ride-btn" to="/history">View ride history</Link>
+          <Link className="btn-ghost" to="/stations">Back to stations</Link>
+        </div>
+      </main>
     );
   }
 
   // empty state: no active ride
   if (!rideId) {
     return (
-      <div style={{ padding: 16 }}>
-        <p>You have no active ride.</p>
-        <Link to="/stations">Find a bike</Link>
-      </div>
+      <main className="ride-page">
+        <div className="empty">
+          <p>You have no active ride.</p>
+          <Link className="ride-btn" to="/stations">Find a bike</Link>
+        </div>
+      </main>
     );
   }
 
-  if (loading) return <p style={{ padding: 16 }}>Loading your ride...</p>;
+  if (loading) return <main className="ride-page"><div className="skeleton" /></main>;
 
   return (
-    <div style={{ padding: 16, maxWidth: 600, margin: "0 auto" }}>
-      <h2>Your ride</h2>
-      {error && (
-        <p role="alert" style={{ color: "var(--color-red)" }}>
-          {error}
-        </p>
-      )}
+    <main className="ride-page">
+      <div className="hero">
+        <p>Your ride is live</p>
+        <Timer since={saved.startedAt} />
+      </div>
+      {error && <p role="alert" className="ride-error">{error}</p>}
 
-      <MapContainer
-        center={position || DEFAULT_CENTER}
-        zoom={16}
-        style={{ height: 320, width: "100%" }}
-      >
-        <TileLayer
-          attribution="&copy; OpenStreetMap contributors"
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        {position && <CircleMarker center={position} radius={10} />}
-        <Recenter position={position} />
-      </MapContainer>
-      {!position && <p>Waiting for the bike location...</p>}
+      <div className="ride-map">
+        <MapContainer center={position || DEFAULT_CENTER} zoom={16} style={{ height: "100%" }}>
+          <TileLayer
+            attribution="&copy; OpenStreetMap contributors"
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+          {position && <CircleMarker center={position} radius={10} pathOptions={{ color: "#B8812A", fillOpacity: 0.8 }} />}
+          <Recenter position={position} />
+        </MapContainer>
+      </div>
+      {!position && <p className="ride-gps">Waiting for the bike location...</p>}
 
-      <h3>End ride</h3>
-      {stations.length === 0 ? (
-        <p>No stations available.</p>
-      ) : (
-        <>
-          <select value={stationId} onChange={(e) => setStationId(e.target.value)}>
-            <option value="">Choose a station</option>
-            {stations.map((s) => (
-              <option key={s.station_id} value={s.station_id}>
-                {s.name}
-              </option>
-            ))}
-          </select>{" "}
-          <button onClick={handleEnd} disabled={ending}>
-            {ending ? "Ending..." : "End ride"}
-          </button>
-        </>
-      )}
-    </div>
+      <div className="ride-card card">
+        <label htmlFor="end-station">Return the bike to</label>
+        {stations.length === 0 ? (
+          <p>No stations available.</p>
+        ) : (
+          <>
+            <select id="end-station" value={stationId} onChange={(e) => setStationId(e.target.value)}>
+              <option value="">Choose a station</option>
+              {stations.map((s) => (
+                <option key={s.station_id} value={s.station_id}>{s.name}</option>
+              ))}
+            </select>
+            <button className="ride-btn end block" onClick={handleEnd} disabled={ending}>
+              {ending ? "Ending..." : "End ride"}
+            </button>
+          </>
+        )}
+      </div>
+    </main>
   );
 }

@@ -4,5 +4,8 @@ const { authenticate, authorize } = require('../middleware/auth');
 
 router.get('/', authenticate, ctrl.list);
 router.post('/', authenticate, authorize('admin'), ctrl.create);
+router.get('/favorites', authenticate, ctrl.listFavorites);
+router.put('/:id/favorite', authenticate, ctrl.addFavorite);
+router.delete('/:id/favorite', authenticate, ctrl.removeFavorite);
 
 module.exports = router;

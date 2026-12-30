@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import api from "../api/client";
-import "./HistoryProfile.css";
 
 function formatDate(value) {
   if (!value) return "-";

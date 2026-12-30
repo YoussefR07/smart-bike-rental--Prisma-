@@ -74,33 +74,41 @@ export default function Unlock() {
   }, [scanning]);
 
   return (
-    <div style={{ padding: 16, maxWidth: 420, margin: "0 auto" }}>
-      <h2>Unlock bike #{bikeId}</h2>
+    <main className="ride-page">
+      <div className="hero">
+        <h1>Unlock bike #{bikeId}</h1>
+        <p>Scan the QR code on the bike, or type its code.</p>
+      </div>
 
-      {error && <p role="alert" style={{ color: "var(--color-red)" }}>{error}</p>}
+      <div className="ride-card">
+
+      {error && <p role="alert" className="ride-error">{error}</p>}
       {loading && <p>Unlocking...</p>}
 
       {scanning ? (
         <>
           <div id="qr-reader" />
-          <button onClick={() => setScanning(false)}>Cancel scan</button>
+          <button className="btn-ghost block" onClick={() => setScanning(false)}>Cancel scan</button>
         </>
       ) : (
-        <button disabled={loading} onClick={() => { setError(""); setScanning(true); }}>
+        <button className="ride-btn block" disabled={loading} onClick={() => { setError(""); setScanning(true); }}>
           Scan bike QR code
         </button>
       )}
 
-      <hr />
-      <h3>Or enter the code</h3>
+      <div className="or">or enter the code</div>
+      <form className="code-row" onSubmit={(e) => { e.preventDefault(); submit(manualCode); }}>
       <input
+        aria-label="Bike code"
         value={manualCode}
         onChange={(e) => setManualCode(e.target.value)}
         placeholder="Bike code"
       />
-      <button disabled={loading} onClick={() => submit(manualCode)}>
+      <button className="ride-btn" type="submit" disabled={loading}>
         Unlock
       </button>
-    </div>
+      </form>
+      </div>
+    </main>
   );
 }

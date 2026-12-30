@@ -13,4 +13,24 @@ async function create(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = { list, create };
+async function listFavorites(req, res, next) {
+  try {
+    res.json(await stationsService.listFavorites(req.user.id));
+  } catch (err) { next(err); }
+}
+
+async function addFavorite(req, res, next) {
+  try {
+    await stationsService.addFavorite(req.user.id, req.params.id);
+    res.status(204).end();
+  } catch (err) { next(err); }
+}
+
+async function removeFavorite(req, res, next) {
+  try {
+    await stationsService.removeFavorite(req.user.id, req.params.id);
+    res.status(204).end();
+  } catch (err) { next(err); }
+}
+
+module.exports = { list, create, listFavorites, addFavorite, removeFavorite };

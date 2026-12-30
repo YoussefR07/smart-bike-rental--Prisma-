@@ -26,6 +26,13 @@ const handleUnlock = async (req, res) => {
       return res.status(400).json({ error: error.message });
     }
     
+    if (error.message === 'Bike is not available') {
+      return res.status(409).json({ error: error.message });
+    }
+    // unique index: one active ride per rider and per bike
+    if (error.code === '23505') {
+      return res.status(409).json({ error: 'You already have an active ride.' });
+    }
     res.status(500).json({ error: 'Internal server error' });
   }
 };

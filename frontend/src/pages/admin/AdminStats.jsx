@@ -27,7 +27,7 @@ export default function AdminStats() {
   ] : [];
 
   // Recharts expects [{ name, value }, ...]
-  const chartData = cards.map(([name, value]) => ({ name, value: Number(value) || 0 }));
+  const chartData = cards.filter(([name]) => name !== "Total Payments").map(([name, value]) => ({ name, value: Number(value) || 0 }));
 
   return (
     <main className="admin-page">
@@ -53,7 +53,7 @@ export default function AdminStats() {
                 <XAxis dataKey="name" />
                 <YAxis allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="value" fill="#4f46e5" />
+                <Bar dataKey="value" fill="#B8812A" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import api from "../../api/client";
-import "../report.css";
 
 const toList = (body) =>
   Array.isArray(body) ? body : body?.data ?? body?.reports ?? [];

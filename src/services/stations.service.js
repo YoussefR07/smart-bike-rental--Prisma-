@@ -54,4 +54,34 @@ async function createStation(body) {
   }
 }
 
-module.exports = { listWithOccupancy, createStation };
+function parseId(value) {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id <= 0) throw new HttpError(400, 'Invalid station id');
+  return id;
+}
+
+async function listFavorites(userId) {
+  const { rows } = await pool.query(
+    'SELECT station_id FROM favorite_stations WHERE user_id = $1', [userId]);
+  return rows.map((r) => r.station_id);
+}
+
+async function addFavorite(userId, stationId) {
+  try {
+    await pool.query(
+      `INSERT INTO favorite_stations (user_id, station_id) VALUES ($1, $2)
+       ON CONFLICT DO NOTHING`,
+      [userId, parseId(stationId)]);
+  } catch (err) {
+    if (err.code === '23503') throw new HttpError(404, 'Station not found');
+    throw err;
+  }
+}
+
+async function removeFavorite(userId, stationId) {
+  await pool.query(
+    'DELETE FROM favorite_stations WHERE user_id = $1 AND station_id = $2',
+    [userId, parseId(stationId)]);
+}
+
+module.exports = { listWithOccupancy, createStation , listFavorites, addFavorite, removeFavorite };
