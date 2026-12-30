@@ -8,6 +8,14 @@ export default function Unlock() {
   const navigate = useNavigate();
 
   const [scanning, setScanning] = useState(false);
+  const [code, setCode] = useState("");
+
+  // show the code printed on the bike, not the database id
+  useEffect(() => {
+    api.get("/bikes")
+      .then((res) => setCode(res.data.find((b) => String(b.bike_id) === bikeId)?.bike_code ?? ""))
+      .catch(() => {});
+  }, [bikeId]);
   const [manualCode, setManualCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -33,7 +41,7 @@ export default function Unlock() {
       if (!err.response) {
         setError("Cannot reach the server. Check your internet and try again.");
       } else if (err.response.status === 400) {
-        setError("Invalid QR code. Please scan the code on this bike.");
+        setError("That code doesn't match this bike. Scan or type the code on the bike.");
       } else if (err.response.status === 409) {
         setError(err.response.data?.error || "This bike is taken or you already have an active ride.");
       } else if (err.response.status === 404) {
@@ -75,8 +83,8 @@ export default function Unlock() {
 
   return (
     <main className="ride-page">
-      <div className="hero">
-        <h1>Unlock bike #{bikeId}</h1>
+      <div className="page-head">
+        <h1>Unlock bike {code || ""}</h1>
         <p>Scan the QR code on the bike, or type its code.</p>
       </div>
 

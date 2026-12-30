@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import api from "../api/client";
+import Icon from "../components/Icon";
 
 // Unwrap [..] | { data: [..] } | { stations: [..] }
 const toList = (body) =>
@@ -150,7 +151,9 @@ pathOptions={{ color: "#fff", weight: 3, fillColor: s.free > 0 ? "#B8812A" : "#C
 <div className="card-top">
 <h2>{s.name}</h2>
 <button className={`fav ${favorites.has(s.id) ? "on" : ""}`} onClick={() => toggleFavorite(s.id)}
-aria-pressed={favorites.has(s.id)} aria-label={`Favorite ${s.name}`}>★</button>
+aria-pressed={favorites.has(s.id)} aria-label={`Favorite ${s.name}`}>
+<Icon name="star" size={22} fill={favorites.has(s.id) ? "currentColor" : "none"} />
+</button>
 </div>
 {s.address && <p>{s.address}</p>}
 {s.free !== null && (

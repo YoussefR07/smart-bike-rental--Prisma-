@@ -1,26 +1,33 @@
 const crypto = require('crypto');
 const pool = require('../config/db'); // Check the exact path to your DB connection file
 
-const unlockBike = async (bikeId, userId, pricingPlanId) => {
+const unlockBike = async (bikeId, userId, pricingPlanId, code) => {
   const client = await pool.connect(); // Get a client from the pool
   
       try {
     await client.query('BEGIN'); // START TRANSACTION
 
     // 1. Check if bike exists, is locked, and get its current station
-    const bikeResult = await client.query('SELECT status, lock_state, current_station_id FROM bikes WHERE bike_id = $1 FOR UPDATE', [bikeId]);
+    const bikeResult = await client.query('SELECT status, lock_state, current_station_id, qr_code, bike_code FROM bikes WHERE bike_id = $1 FOR UPDATE', [bikeId]);
     if (bikeResult.rows.length === 0) {
       throw new Error('Bike not found');
     }
     
-   if (bikeResult.rows[0].status !== 'available') {
+   // the scanned QR or typed code must belong to this bike
+    const typed = String(code ?? '').trim().toUpperCase();
+    const { qr_code, bike_code } = bikeResult.rows[0];
+    if (![qr_code, bike_code].some((v) => String(v).trim().toUpperCase() === typed)) {
+      throw new Error('Invalid bike code');
+    }
+
+    if (bikeResult.rows[0].status !== 'available') {
   throw new Error('Bike is not available');
 }
 
     const startStationId = bikeResult.rows[0].current_station_id;
 
     // 2. Update the bike to unlocked
-   await client.query("UPDATE bikes SET status = 'in_use', current_station_id = NULL WHERE bike_id = $1", [bikeId]);
+   await client.query("UPDATE bikes SET status = 'in_use', lock_state = 'UNLOCKED', current_station_id = NULL WHERE bike_id = $1", [bikeId]);
 
     // Generate a unique ID for the client
     const clientRideUuid = crypto.randomUUID();

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { MapContainer, TileLayer, CircleMarker, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, CircleMarker, Polyline, Tooltip, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import api from "../api/client";
 
@@ -33,13 +33,22 @@ function clearStored(key) {
   }
 }
 
-// keeps the map centered on the bike
-function Recenter({ position }) {
+// follows the rider; once a destination is picked, shows both
+function Follow({ position, target }) {
   const map = useMap();
   useEffect(() => {
-    if (position) map.setView(position);
-  }, [position, map]);
+    if (position && target) map.fitBounds([position, target], { padding: [40, 40], maxZoom: 17 });
+    else if (target) map.setView(target);
+    else if (position) map.setView(position);
+  }, [position, target, map]);
   return null;
+}
+
+// straight-line metres between two [lat, lng] points
+function distance([a, b], [c, d]) {
+  const rad = Math.PI / 180;
+  const x = (d - b) * rad * Math.cos(((a + c) / 2) * rad);
+  return Math.hypot(x, (c - a) * rad) * 6371000;
 }
 
 function errorText(err, fallback) {
@@ -87,7 +96,9 @@ export default function Ride() {
   const bikeId = saved?.bikeId;
   const rideId = ride?.id ?? ride?.ride_id ?? ride?.rental_id;
 
-  const [position, setPosition] = useState(null);
+  const [bikePosition, setBikePosition] = useState(null);
+  const [myPosition, setMyPosition] = useState(null);
+  const [trail, setTrail] = useState([]);
   const [stations, setStations] = useState([]);
   const [stationId, setStationId] = useState("");
   const [summary, setSummary] = useState(() => readStored(SUMMARY_KEY));
@@ -118,13 +129,37 @@ export default function Ride() {
           const d = res.data?.data ?? res.data;
           const lat = d?.latitude ?? d?.lat;
           const lng = d?.longitude ?? d?.lng ?? d?.lon;
-          if (lat != null && lng != null) setPosition([Number(lat), Number(lng)]);
+          if (lat != null && lng != null) setBikePosition([Number(lat), Number(lng)]);
         })
         .catch(() => {});
     load();
     const timer = setInterval(load, POLL_MS);
     return () => clearInterval(timer);
   }, [rideId, bikeId, summary]);
+
+  // the phone's own GPS: moves the dot and draws the path you took
+  useEffect(() => {
+    if (!rideId || summary || !navigator.geolocation) return;
+    const watch = navigator.geolocation.watchPosition(
+      ({ coords }) => {
+        const point = [coords.latitude, coords.longitude];
+        setMyPosition(point);
+        setTrail((path) => [...path, point]);
+      },
+      () => {}, // permission denied: fall back to the bike's GPS
+      { enableHighAccuracy: true, maximumAge: 5000 }
+    );
+    return () => navigator.geolocation.clearWatch(watch);
+  }, [rideId, summary]);
+
+  const position = myPosition ?? bikePosition;
+  const coordsOf = (s) => [Number(s.latitude), Number(s.longitude)];
+  const open = stations.filter((s) => s.is_active !== false);
+  const destination = open.find((s) => String(s.station_id) === stationId);
+  // only move the map when the chosen station changes
+  const target = useMemo(() => (destination ? coordsOf(destination) : null),
+    [destination?.station_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const metres = position && target ? Math.round(distance(position, target)) : null;
 
   async function handleEnd() {
     if (!stationId) {
@@ -159,8 +194,8 @@ export default function Ride() {
     ];
     return (
       <main className="ride-page">
-        <div className="hero">
-          <h1>Nice ride! 🎉</h1>
+        <div className="page-head">
+          <h1>Ride complete</h1>
           <p>Your bike is locked and returned.</p>
         </div>
         <div className="ride-stats">
@@ -195,7 +230,7 @@ export default function Ride() {
 
   return (
     <main className="ride-page">
-      <div className="hero">
+      <div className="timer-card">
         <p>Your ride is live</p>
         <Timer since={saved.startedAt} />
       </div>
@@ -207,11 +242,31 @@ export default function Ride() {
             attribution="&copy; OpenStreetMap contributors"
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-          {position && <CircleMarker center={position} radius={10} pathOptions={{ color: "#B8812A", fillOpacity: 0.8 }} />}
-          <Recenter position={position} />
+          {open.map((st) => {
+            const chosen = String(st.station_id) === stationId;
+            return (
+              <CircleMarker key={st.station_id} center={coordsOf(st)} radius={chosen ? 11 : 7}
+                eventHandlers={{ click: () => setStationId(String(st.station_id)) }}
+                pathOptions={{ color: "#fff", weight: 2, fillColor: chosen ? "#C8282B" : "#111111", fillOpacity: 1 }}>
+                <Tooltip permanent={chosen}>{st.name}</Tooltip>
+              </CircleMarker>
+            );
+          })}
+          {trail.length > 1 && <Polyline positions={trail} pathOptions={{ color: "#B8812A", weight: 5 }} />}
+          {position && target && <Polyline positions={[position, target]} pathOptions={{ color: "#C8282B", dashArray: "8 8" }} />}
+          {position && (
+            <CircleMarker center={position} radius={10} pathOptions={{ color: "#fff", weight: 3, fillColor: "#B8812A", fillOpacity: 1 }}>
+              <Tooltip>You</Tooltip>
+            </CircleMarker>
+          )}
+          <Follow position={position} target={target} />
         </MapContainer>
       </div>
-      {!position && <p className="ride-gps">Waiting for the bike location...</p>}
+      <p className="ride-gps">
+        {!position ? "Allow location access to see yourself on the map."
+          : metres !== null ? `${destination.name}: about ${metres < 1000 ? `${metres} m` : `${(metres / 1000).toFixed(1)} km`} in a straight line`
+          : "Pick a station below, or tap one on the map."}
+      </p>
 
       <div className="ride-card card">
         <label htmlFor="end-station">Return the bike to</label>

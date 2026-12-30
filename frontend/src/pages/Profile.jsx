@@ -55,7 +55,7 @@ export default function Profile() {
 
   return (
     <div className="page">
-      <div className="hero profile-head">
+      <div className="page-head card-top profile-head" style={{ justifyContent: "flex-start" }}>
         <div className="avatar" aria-hidden="true">{(profile.full_name || "?").charAt(0).toUpperCase()}</div>
         <div>
           <h1>{profile.full_name}</h1>

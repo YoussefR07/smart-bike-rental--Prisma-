@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../api/client";
+import { useUi } from "../../context/ui";
 
 const STATUSES = ["available", "maintenance", "reserved", "retired"];
 
@@ -10,7 +11,9 @@ export default function AdminBikes() {
   const [stationId, setStationId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const { confirm, toast } = useUi();
 
   async function loadData() {
     try {
@@ -35,7 +38,6 @@ export default function AdminBikes() {
   async function addBike(e) {
     e.preventDefault();
     setError("");
-    setMessage("");
 
     try {
       await api.post("/bikes", {
@@ -44,7 +46,7 @@ export default function AdminBikes() {
       });
       setBikeCode("");
       setStationId("");
-      setMessage("Bike added successfully.");
+      toast("Bike added successfully.");
       await loadData();
     } catch (err) {
       setError(err.response?.data?.error || "Could not add bike.");
@@ -53,11 +55,10 @@ export default function AdminBikes() {
 
   async function changeStatus(id, status) {
     setError("");
-    setMessage("");
 
     try {
       await api.patch(`/bikes/${id}/status`, { status });
-      setMessage("Bike status updated.");
+      toast("Bike status updated.");
       await loadData();
     } catch (err) {
       setError(err.response?.data?.error || "Could not update bike.");
@@ -65,13 +66,12 @@ export default function AdminBikes() {
   }
 
   async function deleteBike(bike) {
-    if (!window.confirm(`Delete bike ${bike.bike_code}?`)) return;
+    if (!(await confirm(`Delete bike ${bike.bike_code}?`))) return;
     setError("");
-    setMessage("");
 
     try {
       const res = await api.delete(`/bikes/${bike.bike_id}`);
-      setMessage(res.data.deleted
+      toast(res.data.deleted
         ? "Bike deleted."
         : "Bike has history, so it was retired and hidden from riders.");
       await loadData();
@@ -80,13 +80,19 @@ export default function AdminBikes() {
     }
   }
 
+  const stationName = (id) =>
+    stations.find((s) => s.station_id === id)?.name ?? "—";
+
+  const visible = bikes.filter((b) =>
+    (statusFilter === "all" || b.status === statusFilter) &&
+    `${b.bike_code} ${stationName(b.current_station_id)}`.toLowerCase().includes(query.trim().toLowerCase()));
+
   return (
     <main className="admin-page">
       <h1>Manage Bikes</h1>
       <p>View bikes, add new bikes, and manage their statuses.</p>
 
       {error && <p role="alert" className="admin-error">{error}</p>}
-      {message && <p className="admin-success">{message}</p>}
 
       <section className="admin-section">
         <h2>Add a Bike</h2>
@@ -118,10 +124,20 @@ export default function AdminBikes() {
 
       <section className="admin-section">
         <h2>All Bikes</h2>
+        <div className="table-tools">
+          <input type="search" aria-label="Search bikes" placeholder="Search by code or station"
+            value={query} onChange={(e) => setQuery(e.target.value)} />
+          <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="all">All statuses</option>
+            {[...STATUSES, "in_use"].map((s) => (
+              <option key={s} value={s}>{s.replace("_", " ")}</option>
+            ))}
+          </select>
+        </div>
 
         {loading ? (
           <p>Loading bikes...</p>
-        ) : bikes.length === 0 ? (
+        ) : visible.length === 0 ? (
           <p>No bikes found.</p>
         ) : (
           <div className="admin-table-wrapper">
@@ -138,12 +154,16 @@ export default function AdminBikes() {
                 </tr>
               </thead>
               <tbody>
-                {bikes.map((bike) => (
+                {visible.map((bike) => (
                   <tr key={bike.bike_id}>
                     <td>{bike.bike_id}</td>
                     <td>{bike.bike_code}</td>
-                    <td>{bike.status}</td>
-                    <td>{bike.current_station_id ?? "—"}</td>
+                    <td>
+                      <span className={`badge ${bike.status === "available" ? "ok" : bike.status === "in_use" ? "" : "warn"}`}>
+                        {bike.status.replace("_", " ")}
+                      </span>
+                    </td>
+                    <td>{stationName(bike.current_station_id)}</td>
                     <td>{bike.lock_state ?? "—"}</td>
                     <td>
                       <select

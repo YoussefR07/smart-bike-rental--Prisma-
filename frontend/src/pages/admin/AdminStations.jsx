@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../api/client";
+import { useUi } from "../../context/ui";
 
 export default function AdminStations() {
   const [stations, setStations] = useState([]);
@@ -10,7 +11,8 @@ export default function AdminStations() {
     dock_capacity: "",
   });
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [query, setQuery] = useState("");
+  const { confirm, toast } = useUi();
   const [loading, setLoading] = useState(true);
 
   async function loadStations() {
@@ -36,7 +38,6 @@ export default function AdminStations() {
   async function addStation(e) {
     e.preventDefault();
     setError("");
-    setMessage("");
 
     try {
       await api.post("/stations", {
@@ -47,7 +48,7 @@ export default function AdminStations() {
       });
 
       setForm({ name: "", latitude: "", longitude: "", dock_capacity: "" });
-      setMessage("Station added successfully.");
+      toast("Station added successfully.");
       await loadStations();
     } catch (err) {
       setError(err.response?.data?.error || "Could not add station.");
@@ -55,13 +56,12 @@ export default function AdminStations() {
   }
 
   async function deleteStation(station) {
-    if (!window.confirm(`Delete "${station.name}"?`)) return;
+    if (!(await confirm(`Delete "${station.name}"?`))) return;
     setError("");
-    setMessage("");
 
     try {
       const res = await api.delete(`/stations/${station.station_id}`);
-      setMessage(res.data.deleted
+      toast(res.data.deleted
         ? "Station deleted."
         : "Station has ride history, so it was deactivated and hidden from riders.");
       await loadStations();
@@ -70,13 +70,15 @@ export default function AdminStations() {
     }
   }
 
+  const visible = stations.filter((s) =>
+    s.name.toLowerCase().includes(query.trim().toLowerCase()));
+
   return (
     <main className="admin-page">
       <h1>Manage Stations</h1>
       <p>View station occupancy and add new rental stations.</p>
 
       {error && <p role="alert" className="admin-error">{error}</p>}
-      {message && <p className="admin-success">{message}</p>}
 
       <section className="admin-section">
         <h2>Add a Station</h2>
@@ -91,7 +93,11 @@ export default function AdminStations() {
 
       <section className="admin-section">
         <h2>All Stations</h2>
-        {loading ? <p>Loading stations...</p> : stations.length === 0 ? (
+        <div className="table-tools">
+          <input type="search" aria-label="Search stations" placeholder="Search by name"
+            value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        {loading ? <p>Loading stations...</p> : visible.length === 0 ? (
           <p>No stations found.</p>
         ) : (
           <div className="admin-table-wrapper">
@@ -109,7 +115,7 @@ export default function AdminStations() {
                 </tr>
               </thead>
               <tbody>
-                {stations.map((station) => (
+                {visible.map((station) => (
                   <tr key={station.station_id}>
                     <td>{station.station_id}</td>
                     <td>{station.name}</td>
@@ -117,7 +123,11 @@ export default function AdminStations() {
                     <td>{station.dock_capacity}</td>
                     <td>{station.min_bikes_threshold}</td>
                     <td>{station.max_bikes_threshold}</td>
-                    <td>{station.is_active ? "Yes" : "No"}</td>
+                    <td>
+                      <span className={`badge ${station.is_active ? "ok" : "warn"}`}>
+                        {station.is_active ? "Active" : "Inactive"}
+                      </span>
+                    </td>
                     <td>
                       {station.is_active && (
                         <button className="ride-btn end" onClick={() => deleteStation(station)}>

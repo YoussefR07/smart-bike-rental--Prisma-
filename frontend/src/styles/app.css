@@ -17,15 +17,17 @@ h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
 h1 { font-size: 1.6rem; margin: 0 0 .9rem; }
 h2 { font-size: 1.1rem; }
 
+.page-head { margin-bottom: 1.1rem; }
+.page-head h1 { margin: 0; }
+.page-head p { margin: .2rem 0 0; color: var(--color-muted); overflow-wrap: anywhere; }
+.page-head.profile-head h1 { font-size: 1.35rem; }
+.timer-card { background: var(--color-ink); color: #fff; border-radius: 16px; padding: 1rem; margin-bottom: 1rem; text-align: center; }
+.timer-card p { margin: 0; }
 .hero {
   position: relative; overflow: hidden; color: #fff; border-radius: 20px;
   padding: 1.4rem; margin-bottom: 1rem;
   background: linear-gradient(135deg, var(--color-ink) 0%, #3a2a0e 55%, var(--color-gold) 130%);
   box-shadow: var(--shadow-lg);
-}
-.hero::after {
-  content: ""; position: absolute; width: 190px; height: 190px; border-radius: 50%;
-  right: -60px; top: -80px; border: 30px solid rgba(184, 129, 42, .35);
 }
 .hero h1 { margin: 0; }
 .hero p { margin: .35rem 0 0; opacity: .85; }
@@ -152,7 +154,7 @@ button.badge { cursor: pointer; }
 /* profile */
 .profile-head { display: flex; align-items: center; gap: 1rem; }
 .profile-head p { overflow-wrap: anywhere; }
-.avatar { flex: none; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--color-gold); font-size: 1.5rem; font-weight: 700; }
+.avatar { color: #fff; flex: none; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--color-gold); font-size: 1.5rem; font-weight: 700; }
 
 /* admin */
 .admin-section { margin-top: 1rem; }
@@ -198,3 +200,15 @@ button.badge { cursor: pointer; }
   .nav { backdrop-filter: none; background: #fff; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* dialog, toast, table tools */
+.dialog { border: 0; border-radius: 16px; padding: 1.4rem; width: min(92vw, 380px); box-shadow: var(--shadow-lg); text-align: center; }
+.dialog::backdrop { background: rgba(17,17,17,.45); }
+.toast-region { position: fixed; left: 0; right: 0; bottom: 5.5rem; z-index: 1200; display: flex; justify-content: center; padding: 0 1rem; pointer-events: none; }
+.toast { background: var(--color-ink); color: #fff; padding: .7rem 1.1rem; border-radius: 10px; box-shadow: var(--shadow-lg); font-size: .9rem; animation: rise .25s ease both; }
+.table-tools { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.table-tools input { flex: 1; min-width: 180px; }
+.admin-table select { padding: .35rem .5rem; font-size: .85rem; }
+.admin-table .ride-btn { padding: .4rem .75rem; font-size: .8rem; }
+.admin-chart { margin-top: 1rem; }
+.admin-chart h2 { margin-top: 0; }

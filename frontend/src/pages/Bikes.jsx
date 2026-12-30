@@ -58,7 +58,7 @@ bikes.filter(
 
 return (
 <main className="browse">
-<div className="hero">
+<div className="page-head">
 <h1>Bikes</h1>
 <p>{status === "ok" ? `${visible.length} shown` : "Loading..."}</p>
 </div>
@@ -100,7 +100,7 @@ Station filter ✕
 {visible.map((b) => (
 <li key={b.id} className="browse-card">
 <div>
-<h2>🚲 {b.label}</h2>
+<h2>{b.label}</h2>
 {b.stationName && <p>{b.stationName}</p>}
 <span className={`badge ${b.status === "available" ? "ok" : "warn"}`}>
 {b.status || "unknown"}

@@ -67,8 +67,18 @@ async function getAdminStats() {
             (SELECT COUNT(*) FROM bike_reports WHERE status = 'open') AS open_reports`
     );
 
+    // last 14 days, including days with no rides
+    const daily = await pool.query(
+        `SELECT to_char(d, 'DD Mon') AS day, COUNT(r.ride_id)::int AS rides
+         FROM generate_series(CURRENT_DATE - 13, CURRENT_DATE, INTERVAL '1 day') AS d
+         LEFT JOIN rides r ON r.start_time::date = d::date
+         GROUP BY d
+         ORDER BY d`
+    );
+
     const r = rows[0];
     return {
+        rides_by_day: daily.rows,
         total_users: Number(r.total_users),
         total_stations: Number(r.total_stations),
         total_bikes: Number(r.total_bikes),

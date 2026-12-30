@@ -10,7 +10,7 @@ const handleUnlock = async (req, res) => {
     const pricingPlanId = 1; // <--- ADDED THIS LINE
 
     // <--- UPDATED THIS LINE TO PASS THE PRICING PLAN ID
-    const ride = await unlockBike(bikeId, userId, pricingPlanId);
+    const ride = await unlockBike(bikeId, userId, pricingPlanId, req.body?.qr_payload);
 
     res.status(200).json({
       message: 'Bike unlocked successfully',
@@ -19,6 +19,9 @@ const handleUnlock = async (req, res) => {
   } catch (error) {
     console.error("Unlock Error:", error.message);
     
+    if (error.message === 'Invalid bike code') {
+      return res.status(400).json({ error: error.message });
+    }
     if (error.message === 'Bike not found') {
       return res.status(404).json({ error: error.message });
     }
