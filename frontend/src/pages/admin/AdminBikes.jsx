@@ -89,7 +89,7 @@ export default function AdminBikes() {
             required
           >
             <option value="">Choose a station</option>
-            {stations.map((station) => (
+            {stations.filter((s) => s.is_active).map((station) => (
               <option key={station.station_id} value={station.station_id}>
                 {station.name}
               </option>

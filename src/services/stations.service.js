@@ -2,7 +2,7 @@ const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
 
 // GET: every station + how many bikes are free there
-async function listWithOccupancy() {
+async function listWithOccupancy({ includeInactive = false } = {}) {
   const { rows } = await pool.query(
     `SELECT s.station_id, s.name,
             s.latitude::float AS latitude, s.longitude::float AS longitude,
@@ -11,8 +11,10 @@ async function listWithOccupancy() {
             COUNT(b.bike_id) FILTER (WHERE b.status = 'available')::int AS available_bikes
      FROM stations s
      LEFT JOIN bikes b ON b.current_station_id = s.station_id
+     WHERE ($1 OR s.is_active)
      GROUP BY s.station_id
-     ORDER BY s.station_id`
+     ORDER BY s.station_id`,
+    [includeInactive]
   );
   return rows;
 }
@@ -84,4 +86,25 @@ async function removeFavorite(userId, stationId) {
     [userId, parseId(stationId)]);
 }
 
-module.exports = { listWithOccupancy, createStation , listFavorites, addFavorite, removeFavorite };
+// DELETE: erase an unused station, deactivate one that has history
+async function removeStation(stationId) {
+  const id = parseId(stationId);
+
+  const bikes = await pool.query(
+    'SELECT COUNT(*)::int AS n FROM bikes WHERE current_station_id = $1', [id]);
+  if (bikes.rows[0].n > 0)
+    throw new HttpError(409, 'This station still has bikes. Move or retire them first.');
+
+  try {
+    const { rowCount } = await pool.query('DELETE FROM stations WHERE station_id = $1', [id]);
+    if (!rowCount) throw new HttpError(404, 'Station not found');
+    return { deleted: true };
+  } catch (err) {
+    // 23503 / 23001: past rides or admin actions still point at it
+    if (err.code !== '23503' && err.code !== '23001') throw err;
+    await pool.query('UPDATE stations SET is_active = FALSE WHERE station_id = $1', [id]);
+    return { deleted: false };
+  }
+}
+
+module.exports = { removeStation, listWithOccupancy, createStation , listFavorites, addFavorite, removeFavorite };

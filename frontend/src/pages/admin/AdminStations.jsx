@@ -54,6 +54,22 @@ export default function AdminStations() {
     }
   }
 
+  async function deleteStation(station) {
+    if (!window.confirm(`Delete "${station.name}"?`)) return;
+    setError("");
+    setMessage("");
+
+    try {
+      const res = await api.delete(`/stations/${station.station_id}`);
+      setMessage(res.data.deleted
+        ? "Station deleted."
+        : "Station has ride history, so it was deactivated and hidden from riders.");
+      await loadStations();
+    } catch (err) {
+      setError(err.response?.data?.error || "Could not delete station.");
+    }
+  }
+
   return (
     <main className="admin-page">
       <h1>Manage Stations</h1>
@@ -89,6 +105,7 @@ export default function AdminStations() {
                   <th>Minimum</th>
                   <th>Maximum</th>
                   <th>Active</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -101,6 +118,13 @@ export default function AdminStations() {
                     <td>{station.min_bikes_threshold}</td>
                     <td>{station.max_bikes_threshold}</td>
                     <td>{station.is_active ? "Yes" : "No"}</td>
+                    <td>
+                      {station.is_active && (
+                        <button className="ride-btn end" onClick={() => deleteStation(station)}>
+                          Delete
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>
