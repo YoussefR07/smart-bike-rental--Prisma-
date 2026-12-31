@@ -25,5 +25,6 @@ router.use('/stations', stationsRoutes);
 router.use('/users', usersRoutes);
 router.use('/admin', require('./admin.routes'));
 router.use('/', require('./account.routes'));
+router.use('/', require('./features.routes'));
 
 module.exports = router;

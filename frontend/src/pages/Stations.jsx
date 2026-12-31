@@ -4,6 +4,7 @@ import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import api from "../api/client";
 import Icon from "../components/Icon";
+import { useLang } from "../context/lang";
 
 // Unwrap [..] | { data: [..] } | { stations: [..] }
 const toList = (body) =>
@@ -20,6 +21,7 @@ position: s.latitude != null && s.longitude != null ? [Number(s.latitude), Numbe
 });
 
 export default function Stations() {
+  const { t } = useLang();
 const [stations, setStations] = useState([]);
 const [query, setQuery] = useState("");
 const [status, setStatus] = useState("loading"); // loading | ok | error
@@ -108,12 +110,12 @@ const totalFree = stations.reduce((sum, s) => sum + (s.free ?? 0), 0);
 return (
 <main className="browse">
 <div className="hero">
-<h1>Find your ride</h1>
-<p>Pick a station, unlock a bike and go.</p>
+<h1>{t("Find your ride")}</h1>
+<p>{t("Pick a station, unlock a bike and go.")}</p>
 {status === "ok" && (
 <div className="hero-stats">
-<div><strong>{totalFree}</strong><span>bikes free now</span></div>
-<div><strong>{stations.length}</strong><span>stations</span></div>
+<div><strong>{totalFree}</strong><span>{t("bikes free now")}</span></div>
+<div><strong>{stations.length}</strong><span>{t("stations")}</span></div>
 </div>
 )}
 </div>
@@ -121,14 +123,14 @@ return (
 <input
 className="browse-search"
 type="search"
-placeholder="Search station"
+placeholder={t("Search station")}
 value={query}
 onChange={(e) => setQuery(e.target.value)}
-aria-label="Search station"
+aria-label={t("Search station")}
 />
 <div className="browse-toolbar">
-<button className="btn-ghost small" onClick={locate}>Nearest to me</button>
-<span className="muted">{locating}</span>
+<button className="btn-ghost small" onClick={locate}>{t("Nearest to me")}</button>
+<span className="muted">{t(locating)}</span>
 </div>
 
 {status === "loading" && (
@@ -139,15 +141,15 @@ aria-label="Search station"
 
 {status === "error" && (
 <div className="browse-msg error" role="alert">
-{error}
+{t(error)}
 <br />
-<button className="btn-gold" onClick={() => load()}>Try again</button>
+<button className="btn-gold" onClick={() => load()}>{t("Try again")}</button>
 </div>
 )}
 
 {status === "ok" && visible.length === 0 && (
 <div className="browse-msg">
-{query ? "No station matches your search." : "No stations yet."}
+{t(query ? "No station matches your search." : "No stations yet.")}
 </div>
 )}
 
@@ -160,8 +162,8 @@ aria-label="Search station"
 pathOptions={{ color: "#fff", weight: 3, fillColor: s.free > 0 ? "#B8812A" : "#C8282B", fillOpacity: 1 }}>
 <Popup>
 <strong>{s.name}</strong><br />
-{s.free} free<br />
-<Link to={`/bikes?station=${s.id}`}>View bikes</Link>
+{t("Bikes free: {n}", { n: s.free })}<br />
+<Link to={`/bikes?station=${s.id}`}>{t("View bikes")}</Link>
 </Popup>
 </CircleMarker>
 ))}
@@ -176,16 +178,16 @@ pathOptions={{ color: "#fff", weight: 3, fillColor: s.free > 0 ? "#B8812A" : "#C
 <div className="card-top">
 <h2>{s.name}</h2>
 <button className={`fav ${favorites.has(s.id) ? "on" : ""}`} onClick={() => toggleFavorite(s.id)}
-aria-pressed={favorites.has(s.id)} aria-label={`Favorite ${s.name}`}>
+aria-pressed={favorites.has(s.id)} aria-label={t("Favorite {name}", { name: s.name })}>
 <Icon name="star" size={22} fill={favorites.has(s.id) ? "currentColor" : "none"} />
 </button>
 </div>
 {s.address && <p>{s.address}</p>}
-{metresTo(s) !== null && <p>{metresTo(s) < 1000 ? `${metresTo(s)} m away` : `${(metresTo(s) / 1000).toFixed(1)} km away`}</p>}
+{metresTo(s) !== null && <p>{metresTo(s) < 1000 ? t("{n} m away", { n: metresTo(s) }) : t("{n} km away", { n: (metresTo(s) / 1000).toFixed(1) })}</p>}
 {s.free !== null && (
 <>
 <span className={`badge ${s.free > 0 ? "ok" : "warn"}`}>
-{s.free} {s.free === 1 ? "bike" : "bikes"} free
+{t("Bikes free: {n}", { n: s.free })}
 </span>
 {s.capacity > 0 && (
 <div className="meter"><i style={{ width: `${Math.min(100, (s.free / s.capacity) * 100)}%` }} /></div>
@@ -193,7 +195,7 @@ aria-pressed={favorites.has(s.id)} aria-label={`Favorite ${s.name}`}>
 </>
 )}
 <div className="card-actions">
-<Link className="btn-gold" to={`/bikes?station=${s.id}`}>View bikes</Link>
+<Link className="btn-gold" to={`/bikes?station=${s.id}`}>{t("View bikes")}</Link>
 </div>
 </li>
 ))}

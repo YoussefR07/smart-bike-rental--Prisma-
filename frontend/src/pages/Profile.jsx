@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import api from "../api/client";
+import { useLang } from "../context/lang";
 
 export default function Profile() {
+  const { t } = useLang();
   const [profile, setProfile] = useState(null);
   const [stats, setStats] = useState(null);
   const [fullName, setFullName] = useState("");
@@ -50,8 +52,8 @@ export default function Profile() {
     }
   }
 
-  if (loading) return <p className="page">Loading your profile...</p>;
-  if (!profile) return <p className="page error">{error || "No profile found."}</p>;
+  if (loading) return <p className="page">{t("Loading your profile...")}</p>;
+  if (!profile) return <p className="page error">{t(error || "No profile found.")}</p>;
 
   return (
     <div className="page">
@@ -65,7 +67,7 @@ export default function Profile() {
 
       <form className="card form" onSubmit={handleSave}>
         <label>
-          Full name
+          {t("Full name")}
           <input
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
@@ -73,35 +75,35 @@ export default function Profile() {
           />
         </label>
         <label>
-          Phone
-          <input value={phone} onChange={(e) => setPhone(e.target.value)} />
+          {t("Phone")}
+          <input dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} />
         </label>
         <button className="btn" type="submit" disabled={saving}>
-          {saving ? "Saving..." : "Save changes"}
+          {t(saving ? "Saving..." : "Save changes")}
         </button>
       </form>
 
-      {message && <p>{message}</p>}
-      {error && <p className="error">{error}</p>}
+      {message && <p>{t(message)}</p>}
+      {error && <p className="error">{t(error)}</p>}
 
-      <h2>My stats</h2>
+      <h2>{t("My stats")}</h2>
       {!stats || stats.total_rides === 0 ? (
         <p className="muted">
-          No rides yet. Your stats will appear after your first ride.
+          {t("No rides yet. Your stats will appear after your first ride.")}
         </p>
       ) : (
         <div className="stats">
           <div className="card stat">
-            <strong>{stats.total_rides}</strong>Rides
+            <strong>{stats.total_rides}</strong>{t("Rides")}
           </div>
           <div className="card stat">
-            <strong>{stats.total_km.toFixed(1)}</strong>km ridden
+            <strong>{stats.total_km.toFixed(1)}</strong>{t("km ridden")}
           </div>
           <div className="card stat">
-            <strong>{stats.total_co2_saved_g.toFixed(0)}</strong>g CO2 saved
+            <strong>{stats.total_co2_saved_g.toFixed(0)}</strong>{t("g CO2 saved")}
           </div>
           <div className="card stat">
-            <strong>{stats.total_kcal.toFixed(0)}</strong>kcal burned
+            <strong>{stats.total_kcal.toFixed(0)}</strong>{t("kcal burned")}
           </div>
         </div>
       )}

@@ -1,5 +1,6 @@
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
+const { expireReservations, cancelForBike } = require('./reservations.service');
 
 // Admins can set these. 'in_use' is only set by unlock and end-ride.
 const ADMIN_STATUSES = ['available', 'maintenance', 'reserved', 'retired'];
@@ -15,6 +16,7 @@ async function updateStatus(bikeId, status) {
     'UPDATE bikes SET status = $2 WHERE bike_id = $1 RETURNING bike_id, status',
     [bikeId, status]
   );
+  await cancelForBike(bikeId);
   return updated.rows[0];
 }
 
@@ -26,6 +28,7 @@ async function getLockStatus(bikeId) {
 
 
 async function listBikes({ status, station_id }, { includeRetired = false } = {}) {
+  await expireReservations();
   const { rows } = await pool.query(
     `SELECT * FROM bikes
      WHERE ($1::text IS NULL OR status = $1)
@@ -65,7 +68,10 @@ async function removeBike(bikeId) {
   const { rowCount } = await pool.query(
     `UPDATE bikes SET status = 'retired', current_station_id = NULL
       WHERE bike_id = $1 AND status <> 'in_use'`, [id]);
-  if (rowCount) return { deleted: false };
+  if (rowCount) {
+    await cancelForBike(id);
+    return { deleted: false };
+  }
 
   const found = await pool.query('SELECT 1 FROM bikes WHERE bike_id = $1', [id]);
   throw found.rowCount

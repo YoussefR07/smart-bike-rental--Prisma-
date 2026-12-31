@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import api from "../api/client";
+import { useLang } from "../context/lang";
 
 export default function Notifications() {
+  const { t, locale } = useLang();
   const [items, setItems] = useState(null);
 
   useEffect(() => {
@@ -15,15 +17,15 @@ export default function Notifications() {
 
   return (
     <main className="page">
-      <h1>Notifications</h1>
+      <h1>{t("Notifications")}</h1>
       {!items ? <div className="skeleton" /> : items.length === 0 ? (
-        <div className="empty">Nothing yet.</div>
+        <div className="empty">{t("Nothing yet.")}</div>
       ) : (
         <ul className="rep-list">
           {items.map((n) => (
             <li className={`rep-item ${n.read_at ? "" : "unread"}`} key={n.notification_id}>
-              <p>{n.body}</p>
-              <p className="rep-meta">{new Date(n.sent_at).toLocaleString()}</p>
+              <p>{t(n.body)}</p>
+              <p className="rep-meta">{new Date(n.sent_at).toLocaleString(locale)}</p>
             </li>
           ))}
         </ul>

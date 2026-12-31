@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import api from "../../api/client";
 import { useUi } from "../../context/ui";
+import { useLang } from "../../context/lang";
 
 const STATUSES = ["available", "maintenance", "reserved", "retired"];
 
 export default function AdminBikes() {
+  const { t } = useLang();
   const [bikes, setBikes] = useState([]);
   const [stations, setStations] = useState([]);
   const [bikeCode, setBikeCode] = useState("");
@@ -83,7 +85,7 @@ export default function AdminBikes() {
   }
 
   async function deleteBike(bike) {
-    if (!(await confirm(`Delete bike ${bike.bike_code}?`))) return;
+    if (!(await confirm(t("Delete bike {code}?", { code: bike.bike_code })))) return;
     setError("");
 
     try {
@@ -106,37 +108,37 @@ export default function AdminBikes() {
 
   return (
     <main className="admin-page">
-      <h1>Manage Bikes</h1>
-      <p>View bikes, add new bikes, and manage their statuses.</p>
+      <h1>{t("Manage Bikes")}</h1>
+      <p>{t("View bikes, add new bikes, and manage their statuses.")}</p>
 
-      {error && <p role="alert" className="admin-error">{error}</p>}
+      {error && <p role="alert" className="admin-error">{t(error)}</p>}
 
       {draft && (
         <section className="admin-section">
-          <h2>Edit bike</h2>
+          <h2>{t("Edit bike")}</h2>
           <form className="admin-form" onSubmit={saveBike}>
-            <input aria-label="Bike code" value={draft.bike_code} maxLength={4} required
+            <input aria-label={t("Bike code")} value={draft.bike_code} maxLength={4} required
               onChange={(e) => setDraft({ ...draft, bike_code: e.target.value })} />
-            <select aria-label="Station" value={draft.current_station_id ?? ""}
+            <select aria-label={t("Station")} value={draft.current_station_id ?? ""}
               onChange={(e) => setDraft({ ...draft, current_station_id: e.target.value })}>
-              <option value="">No station</option>
+              <option value="">{t("No station")}</option>
               {stations.filter((s) => s.is_active).map((s) => (
                 <option key={s.station_id} value={s.station_id}>{s.name}</option>
               ))}
             </select>
-            <button type="submit">Save changes</button>
-            <button type="button" className="btn-ghost" onClick={() => setDraft(null)}>Cancel</button>
+            <button type="submit">{t("Save changes")}</button>
+            <button type="button" className="btn-ghost" onClick={() => setDraft(null)}>{t("Cancel")}</button>
           </form>
         </section>
       )}
 
       <section className="admin-section">
-        <h2>Add a Bike</h2>
+        <h2>{t("Add a Bike")}</h2>
         <form onSubmit={addBike} className="admin-form">
           <input
             value={bikeCode}
             onChange={(e) => setBikeCode(e.target.value)}
-            placeholder="Bike code (4 characters)"
+            placeholder={t("Bike code (4 characters)")}
             minLength={4}
             maxLength={4}
             required
@@ -147,7 +149,7 @@ export default function AdminBikes() {
             onChange={(e) => setStationId(e.target.value)}
             required
           >
-            <option value="">Choose a station</option>
+            <option value="">{t("Choose a station")}</option>
             {stations.filter((s) => s.is_active).map((station) => (
               <option key={station.station_id} value={station.station_id}>
                 {station.name}
@@ -155,39 +157,39 @@ export default function AdminBikes() {
             ))}
           </select>
 
-          <button type="submit">Add Bike</button>
+          <button type="submit">{t("Add Bike")}</button>
         </form>
       </section>
 
       <section className="admin-section">
-        <h2>All Bikes</h2>
+        <h2>{t("All Bikes")}</h2>
         <div className="table-tools">
-          <input type="search" aria-label="Search bikes" placeholder="Search by code or station"
+          <input type="search" aria-label={t("Search bikes")} placeholder={t("Search by code or station")}
             value={query} onChange={(e) => setQuery(e.target.value)} />
-          <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-            <option value="all">All statuses</option>
+          <select aria-label={t("Filter by status")} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <option value="all">{t("All statuses")}</option>
             {[...STATUSES, "in_use"].map((s) => (
-              <option key={s} value={s}>{s.replace("_", " ")}</option>
+              <option key={s} value={s}>{t(s)}</option>
             ))}
           </select>
         </div>
 
         {loading ? (
-          <p>Loading bikes...</p>
+          <p>{t("Loading bikes...")}</p>
         ) : visible.length === 0 ? (
-          <p>No bikes found.</p>
+          <p>{t("No bikes found.")}</p>
         ) : (
           <div className="admin-table-wrapper">
             <table className="admin-table">
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Code</th>
-                  <th>Status</th>
-                  <th>Station</th>
-                  <th>Lock</th>
-                  <th>Update status</th>
-                  <th>Actions</th>
+                  <th>{t("ID")}</th>
+                  <th>{t("Code")}</th>
+                  <th>{t("Status")}</th>
+                  <th>{t("Station")}</th>
+                  <th>{t("Lock")}</th>
+                  <th>{t("Update status")}</th>
+                  <th>{t("Actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -197,11 +199,11 @@ export default function AdminBikes() {
                     <td>{bike.bike_code}</td>
                     <td>
                       <span className={`badge ${bike.status === "available" ? "ok" : bike.status === "in_use" ? "" : "warn"}`}>
-                        {bike.status.replace("_", " ")}
+                        {t(bike.status)}
                       </span>
                     </td>
                     <td>{stationName(bike.current_station_id)}</td>
-                    <td>{bike.lock_state ?? "—"}</td>
+                    <td>{t(bike.lock_state ?? "—")}</td>
                     <td>
                       <select
                         value={bike.status}
@@ -210,21 +212,21 @@ export default function AdminBikes() {
                           changeStatus(bike.bike_id, e.target.value)
                         }
                       >
-                        <option value={bike.status}>{bike.status}</option>
+                        <option value={bike.status}>{t(bike.status)}</option>
                         {STATUSES.filter((s) => s !== bike.status).map((s) => (
-                          <option key={s} value={s}>{s}</option>
+                          <option key={s} value={s}>{t(s)}</option>
                         ))}
                       </select>
                     </td>
                     <td>
                       {bike.status !== "in_use" && (
                         <button className="btn-ghost small" onClick={() => { setDraft(bike); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
-                          Edit
+                          {t("Edit")}
                         </button>
                       )}{" "}
                       {bike.status !== "in_use" && bike.status !== "retired" && (
                         <button className="ride-btn end" onClick={() => deleteBike(bike)}>
-                          Delete
+                          {t("Delete")}
                         </button>
                       )}
                     </td>

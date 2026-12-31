@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../api/client";
+import { useLang } from "../context/lang";
 
 const MIN_LEN = 10;
 const MAX_LEN = 500;
@@ -32,6 +33,7 @@ const normalize = (b) => ({
 });
 
 export default function Report() {
+  const { t } = useLang();
   const [params] = useSearchParams(); // /report?bike=7 pre-selects a bike
   const [bikes, setBikes] = useState([]);
   const [bikeId, setBikeId] = useState(params.get("bike") ?? "");
@@ -98,13 +100,13 @@ export default function Report() {
     return (
       <main className="rep-page">
         <div className="rep-success" role="status">
-          <p>Report sent. Thank you, we will check the bike.</p>
+          <p>{t("Report sent. Thank you, we will check the bike.")}</p>
           <div className="rep-actions">
             <button className="rep-btn" onClick={reset}>
-              Report another
+              {t("Report another")}
             </button>
             <Link className="rep-btn" to="/stations">
-              Back to stations
+              {t("Back to stations")}
             </Link>
           </div>
         </div>
@@ -114,27 +116,27 @@ export default function Report() {
 
   return (
     <main className="rep-page">
-      <h1>Report a problem</h1>
+      <h1>{t("Report a problem")}</h1>
       <form className="rep-card" onSubmit={onSubmit} noValidate>
         {loadError && (
           <div className="rep-error" role="alert">
-            {loadError}
+            {t(loadError)}
           </div>
         )}
         {error && (
           <div className="rep-error" role="alert">
-            {error}
+            {t(error)}
           </div>
         )}
 
-        <label htmlFor="bike">Bike</label>
+        <label htmlFor="bike">{t("Bike")}</label>
         <select
           id="bike"
           value={bikeId}
           onChange={(e) => setBikeId(e.target.value)}
           required
         >
-          <option value="">Select bike</option>
+          <option value="">{t("Select bike")}</option>
           {bikes.map((b) => (
             <option key={b.id} value={b.id}>
               {b.label}
@@ -142,48 +144,48 @@ export default function Report() {
           ))}
         </select>
 
-        <label htmlFor="rtype">Report type</label>
+        <label htmlFor="rtype">{t("Report type")}</label>
         <select
           id="rtype"
           value={reportType}
           onChange={(e) => setReportType(e.target.value)}
           required
         >
-          <option value="">Select type</option>
-          {REPORT_TYPES.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}
+          <option value="">{t("Select type")}</option>
+          {REPORT_TYPES.map((type) => (
+            <option key={type.value} value={type.value}>
+              {t(type.label)}
             </option>
           ))}
         </select>
 
-        <label htmlFor="cat">Category</label>
+        <label htmlFor="cat">{t("Category")}</label>
         <select
           id="cat"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
           required
         >
-          <option value="">Select category</option>
+          <option value="">{t("Select category")}</option>
           {CATEGORIES.map((c) => (
             <option key={c.value} value={c.value}>
-              {c.label}
+              {t(c.label)}
             </option>
           ))}
         </select>
 
-        <label htmlFor="desc">Describe the problem</label>
+        <label htmlFor="desc">{t("Describe the problem")}</label>
         <textarea
           id="desc"
           value={description}
           maxLength={MAX_LEN}
           onChange={(e) => setDescription(e.target.value)}
-          placeholder="For example: front brake does not work"
+          placeholder={t("For example: front brake does not work")}
           required
         />
         <div className="rep-hint">
           {trimmed.length < MIN_LEN
-            ? `At least ${MIN_LEN} characters`
+            ? t("At least {n} characters", { n: MIN_LEN })
             : `${description.length}/${MAX_LEN}`}
         </div>
 
@@ -192,7 +194,7 @@ export default function Report() {
           type="submit"
           disabled={!valid || state === "sending"}
         >
-          {state === "sending" ? "Sending..." : "Send report"}
+          {t(state === "sending" ? "Sending..." : "Send report")}
         </button>
       </form>
     </main>

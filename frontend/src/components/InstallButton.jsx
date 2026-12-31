@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { useLang } from "../context/lang";
 
 export default function InstallButton() {
+  const { t } = useLang();
   const [installPrompt, setInstallPrompt] = useState(null);
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export default function InstallButton() {
 
   return (
     <button className="btn install" onClick={handleInstall}>
-      Install App
+      {t("Install App")}
     </button>
   );
 }

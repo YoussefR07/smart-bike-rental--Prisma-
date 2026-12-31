@@ -63,14 +63,15 @@ async function getAdminStats() {
             (SELECT COUNT(*) FROM stations) AS total_stations,
             (SELECT COUNT(*) FROM bikes)    AS total_bikes,
             (SELECT COUNT(*) FROM rides)    AS total_rides,
-            (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status IN ('succeeded', 'settled')) AS total_payments,
+            (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status IN ('succeeded', 'settled'))
+              + (SELECT COALESCE(SUM(price_paid), 0) FROM subscriptions) AS total_payments,
             (SELECT COUNT(*) FROM bike_reports) AS total_reports,
             (SELECT COUNT(*) FROM bike_reports WHERE status = 'open') AS open_reports`
     );
 
     // last 14 days, including days with no rides
     const daily = await pool.query(
-        `SELECT to_char(d, 'DD Mon') AS day, COUNT(r.ride_id)::int AS rides
+        `SELECT to_char(d, 'DD Mon') AS day, to_char(d, 'YYYY-MM-DD') AS date, COUNT(r.ride_id)::int AS rides
          FROM generate_series(CURRENT_DATE - 13, CURRENT_DATE, INTERVAL '1 day') AS d
          LEFT JOIN rides r ON r.start_time::date = d::date
          GROUP BY d

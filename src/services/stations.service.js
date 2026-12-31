@@ -1,8 +1,10 @@
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
+const { expireReservations } = require('./reservations.service');
 
 // GET: every station + how many bikes are free there
 async function listWithOccupancy({ includeInactive = false } = {}) {
+  await expireReservations();
   const { rows } = await pool.query(
     `SELECT s.station_id, s.name,
             s.latitude::float AS latitude, s.longitude::float AS longitude,

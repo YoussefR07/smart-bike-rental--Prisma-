@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import api from "../api/client";
+import { useLang } from "../context/lang";
+import { useUi } from "../context/ui";
+import ReservationBanner from "../components/ReservationBanner";
 
 const toList = (body) =>
 Array.isArray(body) ? body : body?.data ?? body?.bikes ?? [];
@@ -15,6 +18,7 @@ status: String(b.status ?? "").toLowerCase(),
 });
 
 export default function Bikes() {
+  const { t } = useLang();
 const [params, setParams] = useSearchParams();
 const stationFilter = params.get("station");
 
@@ -22,6 +26,9 @@ const [bikes, setBikes] = useState([]);
 const [onlyAvailable, setOnlyAvailable] = useState(true);
 const [status, setStatus] = useState("loading");
 const [error, setError] = useState("");
+const [held, setHeld] = useState(null);
+const [notice, setNotice] = useState("");
+const { toast } = useUi();
 
 const load = useCallback(async (signal) => {
 setStatus("loading");
@@ -46,6 +53,24 @@ load(ctrl.signal);
 return () => ctrl.abort();
 }, [load]);
 
+const loadHeld = useCallback(
+() => api.get("/reservations/me").then((res) => setHeld(res.data)).catch(() => {}),
+[]);
+useEffect(() => { loadHeld(); }, [loadHeld]);
+
+const refresh = useCallback(() => { loadHeld(); load(); }, [loadHeld, load]);
+
+const changeHold = async (request, done) => {
+setNotice("");
+try {
+await request();
+toast(done);
+} catch (err) {
+setNotice(err.response?.data?.error || "Could not reserve the bike.");
+}
+refresh();
+};
+
 const visible = useMemo(
 () =>
 bikes.filter(
@@ -59,9 +84,15 @@ bikes.filter(
 return (
 <main className="browse">
 <div className="page-head">
-<h1>Bikes</h1>
-<p>{status === "ok" ? `${visible.length} shown` : "Loading..."}</p>
+<h1>{t("Bikes")}</h1>
+<p>{status === "ok" ? t("{n} shown", { n: visible.length }) : t("Loading...")}</p>
 </div>
+
+{held && (
+<ReservationBanner key={held.reservation_id} reservation={held} onExpire={refresh}
+onCancel={() => changeHold(() => api.delete("/reservations/me"), "Reservation cancelled.")} />
+)}
+{notice && <p role="alert" className="error">{t(notice)}</p>}
 
 <div className="browse-toolbar">
 <label>
@@ -70,11 +101,11 @@ type="checkbox"
 checked={onlyAvailable}
 onChange={(e) => setOnlyAvailable(e.target.checked)}
 />{" "}
-Available only
+{t("Available only")}
 </label>
 {stationFilter && (
 <button className="badge" onClick={() => setParams({})}>
-Station filter ✕
+{t("Station filter ✕")}
 </button>
 )}
 </div>
@@ -85,14 +116,14 @@ Station filter ✕
 
 {status === "error" && (
 <div className="browse-msg error" role="alert">
-{error}
+{t(error)}
 <br />
-<button className="btn-gold" onClick={() => load()}>Try again</button>
+<button className="btn-gold" onClick={() => load()}>{t("Try again")}</button>
 </div>
 )}
 
 {status === "ok" && visible.length === 0 && (
-<div className="browse-msg">No bikes found.</div>
+<div className="browse-msg">{t("No bikes found.")}</div>
 )}
 
 {status === "ok" && (
@@ -100,17 +131,23 @@ Station filter ✕
 {visible.map((b) => (
 <li key={b.id} className="browse-card">
 <div>
-<h2>{b.label}</h2>
+<h2><bdi>{b.label}</bdi></h2>
 {b.stationName && <p>{b.stationName}</p>}
 <span className={`badge ${b.status === "available" ? "ok" : "warn"}`}>
-{b.status || "unknown"}
+{t(b.status || "unknown")}
 </span>
 </div>
 {b.status === "available" && (
 <div className="card-actions">
 <Link className="btn-gold" to={`/unlock/${b.id}`}>
-Unlock
+{t("Unlock")}
 </Link>
+{!held && (
+<button className="btn-ghost"
+onClick={() => changeHold(() => api.post(`/bikes/${b.id}/reserve`), "Bike reserved for 10 minutes.")}>
+{t("Reserve")}
+</button>
+)}
 </div>
 )}
 </li>

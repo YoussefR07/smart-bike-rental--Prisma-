@@ -73,7 +73,7 @@ async function payRide(userId, rideId) {
         WHERE ride_id = $1 AND user_id = $2 AND status = 'completed'
         FOR UPDATE OF r`, [rideId, userId]);
     if (!rows[0]) throw new HttpError(404, 'Ride not found');
-    if (rows[0].paid) throw new HttpError(409, 'Ride is already paid');
+    if (rows[0].paid || Number(rows[0].total_cost) === 0) throw new HttpError(409, 'Ride is already paid');
     if (!(await charge(rideId, userId, Number(rows[0].total_cost), client)))
       throw new HttpError(400, 'Add a payment method first');
     await client.query('COMMIT');

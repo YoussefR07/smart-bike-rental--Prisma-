@@ -15,6 +15,12 @@ import Profile from "./pages/Profile";
 import Report from "./pages/Report";
 import Wallet from "./pages/Wallet";
 import Notifications from "./pages/Notifications";
+import Plans from "./pages/Plans";
+import Leaderboard from "./pages/Leaderboard";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+import AdminAlerts from "./pages/admin/AdminAlerts";
+import AdminRatings from "./pages/admin/AdminRatings";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminRides from "./pages/admin/AdminRides";
 import AdminStations from "./pages/admin/AdminStations";
@@ -32,6 +38,8 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
 
           <Route element={<ProtectedRoute />}>
             <Route path="/stations" element={<Stations />} />
@@ -43,6 +51,8 @@ export default function App() {
             <Route path="/report" element={<Report />} />
             <Route path="/wallet" element={<Wallet />} />
             <Route path="/notifications" element={<Notifications />} />
+            <Route path="/plans" element={<Plans />} />
+            <Route path="/leaderboard" element={<Leaderboard />} />
           </Route>
 
           <Route element={<ProtectedRoute role="admin" />}>
@@ -52,6 +62,8 @@ export default function App() {
             <Route path="/admin/stats" element={<AdminStats />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/rides" element={<AdminRides />} />
+            <Route path="/admin/alerts" element={<AdminAlerts />} />
+            <Route path="/admin/ratings" element={<AdminRatings />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/stations" replace />} />

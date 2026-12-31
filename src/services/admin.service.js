@@ -42,8 +42,8 @@ async function listRides() {
     `SELECT r.ride_id, r.status, r.start_time, r.distance_m, r.total_cost::float,
             u.full_name AS rider, b.bike_code,
             s.name AS start_station, e.name AS end_station,
-            EXISTS (SELECT 1 FROM payments p WHERE p.ride_id = r.ride_id
-                     AND p.status IN ('succeeded', 'settled')) AS paid
+            (r.total_cost = 0 OR EXISTS (SELECT 1 FROM payments p WHERE p.ride_id = r.ride_id
+                     AND p.status IN ('succeeded', 'settled'))) AS paid
        FROM rides r
        JOIN users u ON u.user_id = r.user_id
        JOIN bikes b ON b.bike_id = r.bike_id

@@ -2,6 +2,7 @@
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
 const { getPricing, notify, charge } = require('./billing.service');
+const { alertAdmins } = require('./alerts.service');
 const { calculateSustainability } = require('../utils/sustainability');
 
 // Get ride history for a specific user
@@ -15,8 +16,9 @@ async function getRideHistory(userId) {
             r.status,
             b.bike_code,
             r.total_cost::float,
-            EXISTS (SELECT 1 FROM payments p WHERE p.ride_id = r.ride_id
-                    AND p.status IN ('succeeded', 'settled')) AS paid,
+            (r.total_cost = 0 OR EXISTS (SELECT 1 FROM payments p WHERE p.ride_id = r.ride_id
+                    AND p.status IN ('succeeded', 'settled'))) AS paid,
+            g.stars AS rating,
             start_station.name AS start_station,
             end_station.name AS end_station
         FROM rides r
@@ -26,6 +28,8 @@ async function getRideHistory(userId) {
             ON r.start_station_id = start_station.station_id
         LEFT JOIN stations end_station
             ON r.end_station_id = end_station.station_id
+        LEFT JOIN ride_ratings g
+            ON g.ride_id = r.ride_id
         WHERE r.user_id = $1
         ORDER BY r.start_time DESC
     `;
@@ -54,6 +58,7 @@ async function endRide(rideId, userId, endStationId, reportedM) {
                 r.status,
                 r.unit_price_applied,
                 r.start_station_id,
+                r.subscription_id,
                 EXTRACT(EPOCH FROM (NOW() - r.start_time)) AS seconds,
                 b.status AS bike_status,
                 b.lock_state
@@ -124,7 +129,9 @@ async function endRide(rideId, userId, endStationId, reportedM) {
         const distanceM = Math.round(Math.max(straightM, gpsM));
 
         const { base_fare } = await getPricing(client);
-        const cost = Number((base_fare + (distanceM / 1000) * Number(ride.unit_price_applied)).toFixed(2));
+        // rides taken on a subscription are free
+        const cost = ride.subscription_id ? 0
+            : Number((base_fare + (distanceM / 1000) * Number(ride.unit_price_applied)).toFixed(2));
 
         const sustainability = calculateSustainability(distanceM);
 
@@ -160,7 +167,8 @@ async function endRide(rideId, userId, endStationId, reportedM) {
             [endStationId, ride.bike_id]
         );
 
-        const paid = await charge(rideId, ride.user_id, cost, client);
+        const paid = cost === 0 || await charge(rideId, ride.user_id, cost, client);
+        await alertAdmins(endStationId, 'arrived', client);
         await notify(ride.user_id,
             `Ride ended at ${station.name}. Cost: ${cost.toFixed(2)} EGP${paid ? ' (paid)' : ' (unpaid)'}.`,
             client);

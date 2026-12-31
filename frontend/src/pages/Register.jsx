@@ -3,8 +3,11 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import BikeIcon from "../components/BikeIcon";
+import { useLang } from "../context/lang";
+import Toggles from "../components/Toggles";
 
 export default function Register() {
+  const { t } = useLang();
   const { user, login } = useAuth();
   const navigate = useNavigate();
 
@@ -63,43 +66,44 @@ export default function Register() {
 
   return (
     <div className="auth-page">
+      <Toggles className="corner" />
       <form className="auth-card" onSubmit={onSubmit} noValidate>
         <div className="auth-logo"><BikeIcon size={34} /></div>
-        <h1>Create account</h1>
+        <h1>{t("Create account")}</h1>
 
-        {error && <div className="auth-error" role="alert">{error}</div>}
+        {error && <div className="auth-error" role="alert">{t(error)}</div>}
 
-        <label htmlFor="full_name">Full name</label>
+        <label htmlFor="full_name">{t("Full name")}</label>
         <input id="full_name" name="full_name" autoComplete="name"
           value={form.full_name} onChange={onChange} required />
 
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="email"
+        <label htmlFor="email">{t("Email")}</label>
+        <input id="email" name="email" type="email" autoComplete="email" dir="ltr"
           value={form.email} onChange={onChange} required />
 
-        <label htmlFor="affiliation">I am a</label>
+        <label htmlFor="affiliation">{t("I am a")}</label>
         <select id="affiliation" name="affiliation"
           value={form.affiliation} onChange={onChange}>
-          <option value="student">Student</option>
-          <option value="staff">Staff</option>
-          <option value="other">Other</option>
+          <option value="student">{t("Student")}</option>
+          <option value="staff">{t("Staff")}</option>
+          <option value="other">{t("Other")}</option>
         </select>
-        <label htmlFor="password">Password</label>
+        <label htmlFor="password">{t("Password")}</label>
         <input id="password" name="password" type="password"
           autoComplete="new-password"
           value={form.password} onChange={onChange} required />
 
-        <label htmlFor="confirm">Confirm password</label>
+        <label htmlFor="confirm">{t("Confirm password")}</label>
         <input id="confirm" name="confirm" type="password"
           autoComplete="new-password"
           value={form.confirm} onChange={onChange} required />
 
         <button type="submit" disabled={loading}>
-          {loading ? "Creating..." : "Create account"}
+          {t(loading ? "Creating..." : "Create account")}
         </button>
 
         <p className="auth-alt">
-          Already registered? <Link to="/login">Sign in</Link>
+          {t("Already registered?")} <Link to="/login">{t("Sign in")}</Link>
         </p>
       </form>
     </div>

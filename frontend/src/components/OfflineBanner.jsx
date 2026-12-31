@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { useLang } from "../context/lang";
 
 export default function OfflineBanner() {
+  const { t } = useLang();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   useEffect(() => {
@@ -20,7 +22,7 @@ export default function OfflineBanner() {
 
   return (
     <div className="offline" role="status">
-      You are currently offline. Some features may not work.
+      {t("You are currently offline. Some features may not work.")}
     </div>
   );
 }
