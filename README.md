@@ -162,3 +162,13 @@ WHERE table_schema = 'public' AND table_name = 'bikes'
 ```
 
 Expected: one row. The rebuilt fixtures have 7 users, 4 stations, 8 bikes, and 6 rides; active ride 4 uses bike 4, which should be `in_use` and `UNLOCKED`. The reset removes Postman-created users, so register a new demo rider and log in again afterward.
+
+## Put it online (public link)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/YoussefR07/smart-bike-rental--Prisma-)
+
+`render.yaml` creates one web service (API and frontend on the same link) and a PostgreSQL database. Tables and demo data are created on the first start.
+
+- **Admin account:** `admin@smartbike.app`. The password is generated: open the service in Render, then Environment, then `ADMIN_PASSWORD`.
+- **Riders:** anyone can register from the site.
+- **Free plan limits:** the service sleeps when idle, so the first visit is slow. The free database expires 30 days after creation. To keep the data, upgrade it or point `DATABASE_URL` at another PostgreSQL host.

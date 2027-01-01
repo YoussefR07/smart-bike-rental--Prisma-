@@ -1,12 +1,12 @@
 require('dotenv').config();
 const app = require('./app');
-const pool = require('./config/db');
+const initDatabase = require('./db/init');
 const { expireReservations } = require('./services/reservations.service');
 
 const port = process.env.PORT || 3000;
 
-// fail fast if the pgAdmin server / database is unreachable
-pool.query('SELECT NOW()')
+// creates the tables on an empty database; fails fast if it is unreachable
+initDatabase()
     .then(() => {
         app.listen(port, () => console.log(`API on :${port}, DB connected`));
         // release expired bike holds even when nobody is browsing
