@@ -1,14 +1,10 @@
 # One-click deployment: https://render.com/docs/blueprint-spec
-databases:
-  - name: smart-bike-db
-    plan: free
-    databaseName: smart_bike_rental
-
 services:
   - type: web
     name: smart-bike-rental
     runtime: node
     plan: free
+    region: frankfurt
     buildCommand: npm ci && npm ci --prefix frontend --include=dev && npm run build --prefix frontend
     startCommand: npm start
     healthCheckPath: /api/health
@@ -18,9 +14,8 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: DATABASE_URL
-        fromDatabase:
-          name: smart-bike-db
-          property: connectionString
+        # Pasted in the Render form: a connection string from a free Neon project
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: DEVICE_KEY

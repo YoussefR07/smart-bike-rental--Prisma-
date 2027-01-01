@@ -167,8 +167,13 @@ Expected: one row. The rebuilt fixtures have 7 users, 4 stations, 8 bikes, and 6
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/YoussefR07/smart-bike-rental--Prisma-)
 
-`render.yaml` creates one web service (API and frontend on the same link) and a PostgreSQL database. Tables and demo data are created on the first start.
+`render.yaml` creates one web service (API and frontend on the same link). The database is a free [Neon](https://neon.com) project, which has no expiry date.
+
+1. In Neon, create a project in the Frankfurt region and copy its connection string.
+2. Click the button above and paste the string as `DATABASE_URL`.
+
+Tables and demo data are created on the first start.
 
 - **Admin account:** `admin@smartbike.app`. The password is generated: open the service in Render, then Environment, then `ADMIN_PASSWORD`.
 - **Riders:** anyone can register from the site.
-- **Free plan limits:** the service sleeps when idle, so the first visit is slow. The free database expires 30 days after creation. To keep the data, upgrade it or point `DATABASE_URL` at another PostgreSQL host.
+- **Free plan limits:** the service sleeps when idle, so the first visit is slow. Neon caps monthly compute and storage; see its current [plan limits](https://neon.com/docs/introduction/plans).
