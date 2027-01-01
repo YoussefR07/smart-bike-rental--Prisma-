@@ -1,0 +1,26 @@
+# One-click deployment: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: smart-bike-rental
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci && npm ci --prefix frontend --include=dev && npm run build --prefix frontend
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        # Pasted in the Render form: a connection string from a free Neon project
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEVICE_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@smartbike.app
+      - key: ADMIN_PASSWORD
+        generateValue: true

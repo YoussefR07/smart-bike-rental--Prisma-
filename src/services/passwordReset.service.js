@@ -24,7 +24,7 @@ async function requestReset({ email } = {}) {
   if (!rows[0]) return;
 
   // APP_URL comes from the server settings, never from the request
-  const base = (process.env.APP_URL || 'http://localhost:5173').replace(/\/+$/, '');
+  const base = (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173').replace(/\/+$/, '');
   const link = `${base}/reset-password?token=${token}`;
   // not awaited: the response time must not reveal whether the account exists
   sendMail({
