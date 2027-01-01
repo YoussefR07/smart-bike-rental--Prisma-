@@ -1,18 +1,21 @@
 import { useEffect, useState } from "react";
 import api from "../api/client";
 import { useUi } from "../context/ui";
+import { useLang } from "../context/lang";
+import RideRating from "../components/RideRating";
 
-function formatDate(value) {
+function formatDate(value, locale) {
   if (!value) return "-";
-  return new Date(value).toLocaleString();
+  return new Date(value).toLocaleString(locale);
 }
 
-function formatKm(meters) {
+function formatKm(meters, t) {
   if (meters === null || meters === undefined) return "-";
-  return (Number(meters) / 1000).toFixed(1) + " km";
+  return t("{n} km", { n: (Number(meters) / 1000).toFixed(1) });
 }
 
 export default function History() {
+  const { t, locale, dir } = useLang();
   const [rides, setRides] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -48,14 +51,14 @@ export default function History() {
     load();
   }, []);
 
-  if (loading) return <p className="page">Loading your rides...</p>;
-  if (error) return <p className="page error">{error}</p>;
+  if (loading) return <p className="page">{t("Loading your rides...")}</p>;
+  if (error) return <p className="page error">{t(error)}</p>;
   if (rides.length === 0) {
     return (
       <div className="page">
-        <h1>Ride History</h1>
+        <h1>{t("Ride History")}</h1>
         <p className="muted">
-          No rides yet. Unlock a bike to start your first ride.
+          {t("No rides yet. Unlock a bike to start your first ride.")}
         </p>
       </div>
     );
@@ -63,28 +66,29 @@ export default function History() {
 
   return (
     <div className="page">
-      <h1>Ride History</h1>
+      <h1>{t("Ride History")}</h1>
       <ul className="ride-list">
         {rides.map((ride) => (
           <li className="card" key={ride.ride_id}>
             <div className="ride-top">
-              <span>Bike {ride.bike_code}</span>
-              <span className="badge">{ride.status}</span>
+              <span>{t("Bike {code}", { code: ride.bike_code })}</span>
+              <span className="badge">{t(ride.status)}</span>
             </div>
             <div>
-              {ride.start_station} → {ride.end_station || "in progress"}
+              <bdi>{ride.start_station}</bdi> {dir === "rtl" ? "←" : "→"} <bdi>{ride.end_station || t("in progress")}</bdi>
             </div>
             <div className="muted">
-              {formatDate(ride.start_time)} · {formatKm(ride.distance_m)}
+              {formatDate(ride.start_time, locale)} · {formatKm(ride.distance_m, t)}
             </div>
             {ride.total_cost != null && (
               <div className="card-top">
-                <strong>{ride.total_cost.toFixed(2)} EGP</strong>
+                <strong>{t("{n} EGP", { n: ride.total_cost.toFixed(2) })}</strong>
                 {ride.paid
-                  ? <span className="badge ok">Paid</span>
-                  : <button className="btn-gold small" onClick={() => pay(ride.ride_id)}>Pay now</button>}
+                  ? <span className="badge ok">{t("Paid")}</span>
+                  : <button className="btn-gold small" onClick={() => pay(ride.ride_id)}>{t("Pay now")}</button>}
               </div>
             )}
+            {ride.status === "completed" && <RideRating rideId={ride.ride_id} initial={ride.rating} />}
           </li>
         ))}
       </ul>

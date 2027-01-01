@@ -3,10 +3,13 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import BikeIcon from "../components/BikeIcon";
+import { useLang } from "../context/lang";
+import Toggles from "../components/Toggles";
 
 const homeFor = (user) => (user?.role === "admin" ? "/admin/stats" : "/stations");
 
 export default function Login() {
+  const { t } = useLang();
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -56,32 +59,34 @@ export default function Login() {
 
   return (
     <div className="auth-page">
+      <Toggles className="corner" />
       <form className="auth-card" onSubmit={onSubmit} noValidate>
         <div className="auth-logo"><BikeIcon size={34} /></div>
-        <h1>Sign in</h1>
+        <h1>{t("Sign in")}</h1>
 
         {location.state?.registered && (
           <div className="auth-info" role="status">
-            Account created. Please sign in.
+            {t("Account created. Please sign in.")}
           </div>
         )}
-        {error && <div className="auth-error" role="alert">{error}</div>}
+        {error && <div className="auth-error" role="alert">{t(error)}</div>}
 
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="email"
+        <label htmlFor="email">{t("Email")}</label>
+        <input id="email" name="email" type="email" autoComplete="email" dir="ltr"
           value={form.email} onChange={onChange} required />
 
-        <label htmlFor="password">Password</label>
+        <label htmlFor="password">{t("Password")}</label>
         <input id="password" name="password" type="password"
           autoComplete="current-password"
           value={form.password} onChange={onChange} required />
 
         <button type="submit" disabled={loading || !form.email || !form.password}>
-          {loading ? "Signing in..." : "Sign in"}
+          {t(loading ? "Signing in..." : "Sign in")}
         </button>
 
+        <p className="auth-alt"><Link to="/forgot-password">{t("Forgot password?")}</Link></p>
         <p className="auth-alt">
-          No account? <Link to="/register">Create account</Link>
+          {t("No account?")} <Link to="/register">{t("Create account")}</Link>
         </p>
       </form>
     </div>

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { UiContext } from "./ui";
+import { useLang } from "./lang";
 
 export default function UiProvider({ children }) {
+  const { t } = useLang();
   const [question, setQuestion] = useState(null); // { text, resolve }
   const [message, setMessage] = useState("");
   const dialog = useRef(null);
@@ -30,15 +32,15 @@ export default function UiProvider({ children }) {
       {children}
       {question && (
         <dialog ref={dialog} className="dialog" onCancel={() => answer(false)}>
-          <p>{question.text}</p>
+          <p>{t(question.text)}</p>
           <div className="ride-actions">
-            <button className="btn-ghost" onClick={() => answer(false)}>Cancel</button>
-            <button className="ride-btn end" onClick={() => answer(true)}>{question.action}</button>
+            <button className="btn-ghost" onClick={() => answer(false)}>{t("Cancel")}</button>
+            <button className="ride-btn end" onClick={() => answer(true)}>{t(question.action)}</button>
           </div>
         </dialog>
       )}
       <div className="toast-region" role="status">
-        {message && <div className="toast">{message}</div>}
+        {message && <div className="toast">{t(message)}</div>}
       </div>
     </UiContext.Provider>
   );

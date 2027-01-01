@@ -4,11 +4,14 @@ import "./styles/tokens.css";
 import "./styles/app.css";
 import App from "./App.jsx";
 import UiProvider from "./context/UiProvider.jsx";
+import LanguageProvider from "./context/LanguageProvider.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <UiProvider>
-      <App />
-    </UiProvider>
+    <LanguageProvider>
+      <UiProvider>
+        <App />
+      </UiProvider>
+    </LanguageProvider>
   </StrictMode>
 );

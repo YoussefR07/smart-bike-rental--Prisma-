@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Html5Qrcode } from "html5-qrcode";
 import api from "../api/client";
+import { useLang } from "../context/lang";
 
 export default function Unlock() {
+  const { t } = useLang();
   const { bikeId } = useParams();
   const navigate = useNavigate();
 
@@ -84,36 +86,36 @@ export default function Unlock() {
   return (
     <main className="ride-page">
       <div className="page-head">
-        <h1>Unlock bike {code || ""}</h1>
-        <p>Scan the QR code on the bike, or type its code.</p>
+        <h1>{t("Unlock bike {code}", { code })}</h1>
+        <p>{t("Scan the QR code on the bike, or type its code.")}</p>
       </div>
 
       <div className="ride-card">
 
-      {error && <p role="alert" className="ride-error">{error}</p>}
-      {loading && <p>Unlocking...</p>}
+      {error && <p role="alert" className="ride-error">{t(error)}</p>}
+      {loading && <p>{t("Unlocking...")}</p>}
 
       {scanning ? (
         <>
           <div id="qr-reader" />
-          <button className="btn-ghost block" onClick={() => setScanning(false)}>Cancel scan</button>
+          <button className="btn-ghost block" onClick={() => setScanning(false)}>{t("Cancel scan")}</button>
         </>
       ) : (
         <button className="ride-btn block" disabled={loading} onClick={() => { setError(""); setScanning(true); }}>
-          Scan bike QR code
+          {t("Scan bike QR code")}
         </button>
       )}
 
-      <div className="or">or enter the code</div>
+      <div className="or">{t("or enter the code")}</div>
       <form className="code-row" onSubmit={(e) => { e.preventDefault(); submit(manualCode); }}>
       <input
-        aria-label="Bike code"
+        aria-label={t("Bike code")}
         value={manualCode}
         onChange={(e) => setManualCode(e.target.value)}
-        placeholder="Bike code"
+        placeholder={t("Bike code")}
       />
       <button className="ride-btn" type="submit" disabled={loading}>
-        Unlock
+        {t("Unlock")}
       </button>
       </form>
       </div>

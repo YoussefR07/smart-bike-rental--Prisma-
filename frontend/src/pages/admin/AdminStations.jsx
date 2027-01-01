@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import api from "../../api/client";
 import MapPicker from "../../components/MapPicker";
 import { useUi } from "../../context/ui";
+import { useLang } from "../../context/lang";
 
 const EMPTY = { name: "", latitude: "", longitude: "", dock_capacity: "" };
 
 export default function AdminStations() {
+  const { t } = useLang();
   const [stations, setStations] = useState([]);
   const [form, setForm] = useState(EMPTY);
   const [editing, setEditing] = useState(null); // station_id or null
@@ -65,7 +67,7 @@ export default function AdminStations() {
   }
 
   async function remove(s) {
-    if (!(await confirm(`Delete "${s.name}"?`))) return;
+    if (!(await confirm(t("Delete \"{name}\"?", { name: s.name })))) return;
     run(
       () => api.delete(`/stations/${s.station_id}`),
       (res) => res.data.deleted ? "Station deleted." : "Station has history, so it was deactivated.",
@@ -83,33 +85,33 @@ export default function AdminStations() {
 
   return (
     <main className="admin-page">
-      <h1>Manage Stations</h1>
-      <p>Add, move and edit rental stations.</p>
-      {error && <p role="alert" className="admin-error">{error}</p>}
+      <h1>{t("Manage Stations")}</h1>
+      <p>{t("Add, move and edit rental stations.")}</p>
+      {error && <p role="alert" className="admin-error">{t(error)}</p>}
 
       <section className="admin-section">
-        <h2>{editing ? "Edit station" : "Add a station"}</h2>
-        <p className="muted">Click the map to set the location.</p>
+        <h2>{t(editing ? "Edit station" : "Add a station")}</h2>
+        <p className="muted">{t("Click the map to set the location.")}</p>
         <MapPicker latitude={form.latitude} longitude={form.longitude}
           onPick={(latitude, longitude) => setForm((f) => ({ ...f, latitude, longitude }))} />
         <form onSubmit={save} className="admin-form">
-          <input name="name" aria-label="Station name" placeholder="Station name" value={form.name} onChange={change} required />
-          <input name="dock_capacity" aria-label="Dock capacity" type="number" min="1" placeholder="Dock capacity" value={form.dock_capacity} onChange={change} required />
-          <button type="submit">{editing ? "Save changes" : "Add station"}</button>
-          {editing && <button type="button" className="btn-ghost" onClick={reset}>Cancel</button>}
+          <input name="name" aria-label={t("Station name")} placeholder={t("Station name")} value={form.name} onChange={change} required />
+          <input name="dock_capacity" aria-label={t("Dock capacity")} type="number" min="1" placeholder={t("Dock capacity")} value={form.dock_capacity} onChange={change} required />
+          <button type="submit">{t(editing ? "Save changes" : "Add station")}</button>
+          {editing && <button type="button" className="btn-ghost" onClick={reset}>{t("Cancel")}</button>}
         </form>
       </section>
 
       <section className="admin-section">
-        <h2>All stations</h2>
+        <h2>{t("All stations")}</h2>
         <div className="table-tools">
-          <input type="search" aria-label="Search stations" placeholder="Search by name" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" aria-label={t("Search stations")} placeholder={t("Search by name")} value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
-        {loading ? <p>Loading stations...</p> : visible.length === 0 ? <p>No stations found.</p> : (
+        {loading ? <p>{t("Loading stations...")}</p> : visible.length === 0 ? <p>{t("No stations found.")}</p> : (
           <div className="admin-table-wrapper">
             <table className="admin-table">
               <thead>
-                <tr><th>Name</th><th>Free bikes</th><th>Capacity</th><th>Status</th><th>Actions</th></tr>
+                <tr><th>{t("Name")}</th><th>{t("Free bikes")}</th><th>{t("Capacity")}</th><th>{t("Status")}</th><th>{t("Actions")}</th></tr>
               </thead>
               <tbody>
                 {visible.map((s) => (
@@ -117,12 +119,12 @@ export default function AdminStations() {
                     <td>{s.name}</td>
                     <td>{s.available_bikes}</td>
                     <td>{s.dock_capacity}</td>
-                    <td><span className={`badge ${s.is_active ? "ok" : "warn"}`}>{s.is_active ? "Active" : "Inactive"}</span></td>
+                    <td><span className={`badge ${s.is_active ? "ok" : "warn"}`}>{t(s.is_active ? "Active" : "Inactive")}</span></td>
                     <td>
-                      <button className="btn-ghost small" onClick={() => edit(s)}>Edit</button>{" "}
+                      <button className="btn-ghost small" onClick={() => edit(s)}>{t("Edit")}</button>{" "}
                       {s.is_active
-                        ? <button className="ride-btn end" onClick={() => remove(s)}>Delete</button>
-                        : <button className="btn-gold small" onClick={() => activate(s)}>Activate</button>}
+                        ? <button className="ride-btn end" onClick={() => remove(s)}>{t("Delete")}</button>
+                        : <button className="btn-gold small" onClick={() => activate(s)}>{t("Activate")}</button>}
                     </td>
                   </tr>
                 ))}

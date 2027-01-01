@@ -50,6 +50,27 @@ Scripts are in the schema/ folder. For a fresh empty database run 01 through 04 
 06_favorite_stations.sql - favorite stations table (safe to re-run; needed for the ★ button)
 
 07_pricing_and_costs.sql - per-km pricing and ride cost (safe to re-run; required by the API)
+
+08_features.sql - reservations, subscriptions and ride ratings (safe to re-run; required by the API)
+## Features added after Milestone 3
+
+| Feature | Where | API |
+|---|---|---|
+| Arabic / English, right-to-left | button in the top bar | — |
+| Dark mode | button in the top bar | — |
+| Reserve a bike for 10 minutes | Bikes | `POST /api/bikes/:id/reserve`, `GET`/`DELETE /api/reservations/me` |
+| Daily, weekly, monthly passes with a student discount | Plans | `GET`/`POST /api/subscriptions` |
+| Forgot password | Sign in | `POST /api/auth/forgot-password`, `POST /api/auth/reset-password` |
+| Ride rating (stars and comment) | ride summary, History; admins: Ratings | `POST /api/rides/:id/rating`, `GET /api/admin/ratings` |
+| Points and CO2 ranking | Ranking | `GET /api/leaderboard` |
+| Empty / full station alerts and moving bikes | Admin, Alerts | `GET /api/admin/alerts`, `POST /api/admin/relocate` |
+
+Setup on an existing database: run `schema/08_features.sql`, then `npm install`.
+
+- **Password reset mail:** set `SMTP_URL`, `MAIL_FROM` and `APP_URL` in `.env`. Without `SMTP_URL` the link is printed in the server console (nothing is sent; with `NODE_ENV=production` the link is not printed either).
+- **Subscriptions:** rides unlocked while a pass is active cost nothing. Payments are simulated, as elsewhere in the app. The student discount relies on the affiliation chosen at registration, which is not verified.
+- **Tests:** import `postman/collections/Smart_Bike_Features.postman_collection.json` and run it in order on a freshly built database, with `test_password` set to the password of the accounts in `schema/05_test_users.sql`.
+
 ## Backend
 
 ### Setup and Run

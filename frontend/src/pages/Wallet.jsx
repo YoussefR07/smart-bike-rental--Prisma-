@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import api from "../api/client";
 import { useUi } from "../context/ui";
+import { useLang } from "../context/lang";
 
 export default function Wallet() {
+  const { t } = useLang();
   const [methods, setMethods] = useState([]);
   const [form, setForm] = useState({ method_type: "card", brand: "Visa", last4: "" });
   const [error, setError] = useState("");
@@ -39,46 +41,46 @@ export default function Wallet() {
 
   return (
     <main className="page">
-      <h1>Payment methods</h1>
-      <p className="muted">Demo payments only. No real money is charged, and you never enter a full card number.</p>
-      {error && <p role="alert" className="error">{error}</p>}
+      <h1>{t("Payment methods")}</h1>
+      <p className="muted">{t("Demo payments only. No real money is charged, and you never enter a full card number.")}</p>
+      {error && <p role="alert" className="error">{t(error)}</p>}
 
       <ul className="rep-list">
         {methods.map((m) => (
           <li className="rep-item card-top" key={m.payment_method_id}>
-            <span>{m.method_type === "wallet" ? "Wallet" : `${m.brand} •••• ${m.last4}`}</span>
+            <span>{m.method_type === "wallet" ? t("Wallet") : <bdi dir="ltr">{m.brand} •••• {m.last4}</bdi>}</span>
             <span>
               {m.is_default
-                ? <span className="badge ok">Default</span>
-                : <button className="btn-ghost small" onClick={() => run(() => api.put(`/payment-methods/${m.payment_method_id}/default`), "Default changed.")}>Make default</button>}{" "}
+                ? <span className="badge ok">{t("Default")}</span>
+                : <button className="btn-ghost small" onClick={() => run(() => api.put(`/payment-methods/${m.payment_method_id}/default`), "Default changed.")}>{t("Make default")}</button>}{" "}
               <button className="btn-ghost small" onClick={async () => {
                 if (await confirm("Remove this payment method?", "Remove")) run(() => api.delete(`/payment-methods/${m.payment_method_id}`), "Removed.");
-              }}>Remove</button>
+              }}>{t("Remove")}</button>
             </span>
           </li>
         ))}
-        {methods.length === 0 && <li className="empty">No payment methods yet.</li>}
+        {methods.length === 0 && <li className="empty">{t("No payment methods yet.")}</li>}
       </ul>
 
       <form className="card form" onSubmit={add}>
-        <label>Type
+        <label>{t("Type")}
           <select name="method_type" value={form.method_type} onChange={change}>
-            <option value="card">Card</option><option value="wallet">Wallet</option>
+            <option value="card">{t("Card")}</option><option value="wallet">{t("Wallet")}</option>
           </select>
         </label>
         {form.method_type === "card" && (
           <>
-            <label>Brand
+            <label>{t("Brand")}
               <select name="brand" value={form.brand} onChange={change}>
                 <option>Visa</option><option>Mastercard</option><option>Meeza</option>
               </select>
             </label>
-            <label>Last 4 digits
+            <label>{t("Last 4 digits")}
               <input name="last4" inputMode="numeric" pattern="\d{4}" maxLength={4} value={form.last4} onChange={change} required />
             </label>
           </>
         )}
-        <button className="btn" type="submit">Add</button>
+        <button className="btn" type="submit">{t("Add")}</button>
       </form>
     </main>
   );

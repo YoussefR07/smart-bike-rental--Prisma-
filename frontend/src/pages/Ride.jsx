@@ -3,6 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import { MapContainer, TileLayer, CircleMarker, Polyline, Tooltip, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import api from "../api/client";
+import { useLang } from "../context/lang";
+import RideRating from "../components/RideRating";
 
 const POLL_MS = 5000;
 const DEFAULT_CENTER = [30.0444, 31.2357];
@@ -74,6 +76,7 @@ function Timer({ since }) {
 }
 
 export default function Ride() {
+  const { t } = useLang();
   const { state } = useLocation();
 
   // new ride from Unlock -> save it. Reload -> read it back.
@@ -168,6 +171,7 @@ export default function Ride() {
 
   const travelled = Math.round(trail.reduce((sum, p, i) => (i ? sum + distance(trail[i - 1], p) : 0), 0));
   const rate = Number(ride?.unit_price_applied || 0);
+  const covered = Boolean(ride?.subscription_id); // free on a subscription
   const estimate = baseFare + (travelled / 1000) * rate;
 
   async function handleEnd() {
@@ -198,28 +202,31 @@ export default function Ride() {
     const ms = new Date(summary.end_time) - new Date(summary.start_time);
     const stats = [
       [clock(ms || 0), "duration"],
-      [`${(Number(summary.distance_m || 0) / 1000).toFixed(1)} km`, "distance"],
-      [`${Number(summary.co2_saved_g || 0).toFixed(0)} g`, "CO2 saved"],
+      [t("{n} km", { n: (Number(summary.distance_m || 0) / 1000).toFixed(1) }), "distance"],
+      [t("{n} g", { n: Number(summary.co2_saved_g || 0).toFixed(0) }), "CO2 saved"],
       [`${Number(summary.calories_burned || 0).toFixed(0)}`, "kcal burned"],
-      [`${Number(summary.total_cost || 0).toFixed(2)} EGP`, summary.paid ? "paid" : "unpaid"],
+      [t("{n} EGP", { n: Number(summary.total_cost || 0).toFixed(2) }), summary.paid ? "paid" : "unpaid"],
     ];
     return (
       <main className="ride-page">
         <div className="page-head">
-          <h1>Ride complete</h1>
-          <p>Your bike is locked and returned.</p>
+          <h1>{t("Ride complete")}</h1>
+          <p>{t("Your bike is locked and returned.")}</p>
         </div>
         <div className="ride-stats">
           {stats.map(([value, label]) => (
             <div className="ride-stat" key={label}>
               <strong>{value}</strong>
-              <span>{label}</span>
+              <span>{t(label)}</span>
             </div>
           ))}
         </div>
+        <div className="card">
+          <RideRating rideId={summary.ride_id} />
+        </div>
         <div className="ride-actions">
-          <Link className="ride-btn" to="/history">View ride history</Link>
-          <Link className="btn-ghost" to="/stations">Back to stations</Link>
+          <Link className="ride-btn" to="/history">{t("View ride history")}</Link>
+          <Link className="btn-ghost" to="/stations">{t("Back to stations")}</Link>
         </div>
       </main>
     );
@@ -230,8 +237,8 @@ export default function Ride() {
     return (
       <main className="ride-page">
         <div className="empty">
-          <p>You have no active ride.</p>
-          <Link className="ride-btn" to="/stations">Find a bike</Link>
+          <p>{t("You have no active ride.")}</p>
+          <Link className="ride-btn" to="/stations">{t("Find a bike")}</Link>
         </div>
       </main>
     );
@@ -242,11 +249,13 @@ export default function Ride() {
   return (
     <main className="ride-page">
       <div className="timer-card">
-        <p>Your ride is live</p>
+        <p>{t("Your ride is live")}</p>
         <Timer since={saved.startedAt} />
-        <p>{(travelled / 1000).toFixed(2)} km, about {estimate.toFixed(2)} EGP</p>
+        <p>{covered
+          ? t("{km} km, included in your subscription", { km: (travelled / 1000).toFixed(2) })
+          : t("{km} km, about {cost} EGP", { km: (travelled / 1000).toFixed(2), cost: estimate.toFixed(2) })}</p>
       </div>
-      {error && <p role="alert" className="ride-error">{error}</p>}
+      {error && <p role="alert" className="ride-error">{t(error)}</p>}
 
       <div className="ride-map">
         <MapContainer center={position || DEFAULT_CENTER} zoom={16} style={{ height: "100%" }}>
@@ -268,32 +277,35 @@ export default function Ride() {
           {position && target && <Polyline positions={[position, target]} pathOptions={{ color: "#C8282B", dashArray: "8 8" }} />}
           {position && (
             <CircleMarker center={position} radius={10} pathOptions={{ color: "#fff", weight: 3, fillColor: "#B8812A", fillOpacity: 1 }}>
-              <Tooltip>You</Tooltip>
+              <Tooltip>{t("You")}</Tooltip>
             </CircleMarker>
           )}
           <Follow position={position} target={target} />
         </MapContainer>
       </div>
       <p className="ride-gps">
-        {!position ? "Allow location access to see yourself on the map."
-          : metres !== null ? `${destination.name}: about ${metres < 1000 ? `${metres} m` : `${(metres / 1000).toFixed(1)} km`} in a straight line`
-          : "Pick a station below, or tap one on the map."}
+        {!position ? t("Allow location access to see yourself on the map.")
+          : metres !== null ? t("{name}: about {distance} in a straight line", {
+              name: destination.name,
+              distance: metres < 1000 ? t("{n} m", { n: metres }) : t("{n} km", { n: (metres / 1000).toFixed(1) }),
+            })
+          : t("Pick a station below, or tap one on the map.")}
       </p>
 
       <div className="ride-card card">
-        <label htmlFor="end-station">Return the bike to</label>
+        <label htmlFor="end-station">{t("Return the bike to")}</label>
         {stations.length === 0 ? (
-          <p>No stations available.</p>
+          <p>{t("No stations available.")}</p>
         ) : (
           <>
             <select id="end-station" value={stationId} onChange={(e) => setStationId(e.target.value)}>
-              <option value="">Choose a station</option>
+              <option value="">{t("Choose a station")}</option>
               {stations.map((s) => (
                 <option key={s.station_id} value={s.station_id}>{s.name}</option>
               ))}
             </select>
             <button className="ride-btn end block" onClick={handleEnd} disabled={ending}>
-              {ending ? "Ending..." : "End ride"}
+              {t(ending ? "Ending..." : "End ride")}
             </button>
           </>
         )}

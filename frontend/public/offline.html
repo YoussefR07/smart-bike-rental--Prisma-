@@ -31,15 +31,20 @@
       color: #fff; background: var(--gold); border: 0; border-radius: 10px; cursor: pointer;
     }
     button:active { opacity: .85; }
+    @media (prefers-color-scheme: dark) {
+      :root { --surface:#141311; --ink:#f2efe8; }
+      .card { background: #1e1c19; }
+    }
   </style>
 </head>
 <body>
   <main class="card">
     <div class="logo">SB</div>
-    <h1>You are offline</h1>
+    <h1>You are offline<br><span lang="ar" dir="rtl">انت مش متصل بالإنترنت</span></h1>
     <p>Your saved stations are still available.</p>
     <p>Unlocking a bike needs an internet connection.</p>
-    <button onclick="location.reload()">Try again</button>
+    <p lang="ar" dir="rtl">محطاتك المحفوظة لسه متاحة، لكن فتح العجلة محتاج إنترنت.</p>
+    <button onclick="location.reload()">Try again · حاول تاني</button>
   </main>
 </body>
 </html>
